@@ -49,7 +49,7 @@ async function check(){let s=null;try{s=(await sb.auth.getSession()).data.sessio
  window.__FVME=m;window.__SBB=sb;hide();okRes(true)}
 window.fvSair=async()=>{try{await sb.auth.signOut()}catch(e){}ls('fv-me',null);window.__FVSETROLE(null);try{localStorage.removeItem('rep.band')}catch(e){}location.reload()};
 /* já entrou antes neste aparelho? mostra na hora a última versão salva; a conferência do login acontece por trás */
-const warm=()=>{try{const a=JSON.parse(lg('fv-band-auth')||sessionStorage.getItem('fv-band-auth')||'null'),u=a&&(a.user||(a.currentSession&&a.currentSession.user)),m=JSON.parse(lg('fv-me')||'null');return!!(u&&m&&m.user_id==u.id&&m.ativo!==false&&lg('rep.band'))}catch(e){return false}};
+const warm=()=>{try{const a=JSON.parse(lg('fv-band-auth')||sessionStorage.getItem('fv-band-auth')||'null'),u=a&&(a.user||(a.currentSession&&a.currentSession.user)),m=JSON.parse(lg('fv-me')||'null');return!!(u&&m&&m.user_id==u.id&&m.ativo!==false&&(lg('rep.band')||lg('rep.bidb')))}catch(e){return false}};
 async function start(){if(!warm())document.documentElement.style.visibility='hidden';if(Object.keys(CFG).length)cfgLoad();else await cfgLoad();
  try{await loadJs()}catch(e){ui(`<form>${head}<p>Sem conexão para entrar. Verifique a internet e recarregue a página.</p></form>`);return}
  sb=window.supabase.createClient(SBU,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:store,storageKey:'fv-band-auth'}});
