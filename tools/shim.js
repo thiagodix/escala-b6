@@ -38,8 +38,9 @@ function pwFirst(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Bem-vindo(
 async function check(){let s=null;try{s=(await sb.auth.getSession()).data.session}catch(e){}
  if(!s){wipe();loginForm();return}
  if(!(s.user.user_metadata||{}).pw_ok&&navigator.onLine){pwFirst();return}
- /* administrador? entra no painel completo, sem outra tela de login */
- if(navigator.onLine){let adm=null;try{const r=await sb.rpc('is_admin');if(!r.error)adm=r.data===true}catch(e){}if(adm===true){window.__FVSETROLE(s.user.id,true);location.reload();return}if(adm===false)window.__FVSETROLE(s.user.id,false)}
+ /* administrador? entra no painel completo, sem outra tela de login (quem já é integrante conhecido não espera essa conferência) */
+ const admChk=async()=>{let adm=null;try{const r=await sb.rpc('is_admin');if(!r.error)adm=r.data===true}catch(e){}if(adm===true){window.__FVSETROLE(s.user.id,true);location.reload();return true}if(adm===false)window.__FVSETROLE(s.user.id,false);return false};
+ {let k=null;try{const x=JSON.parse(lg('fv-me')||'null');if(x&&x.user_id==s.user.id&&x.ativo!==false)k=x}catch(e){}if(navigator.onLine){if(k)admChk();else if(await admChk())return}}
  {let c0=null;try{const x=JSON.parse(lg('fv-me')||'null');if(x&&x.user_id==s.user.id&&x.ativo!==false)c0=x}catch(e){}
   if(c0&&navigator.onLine){window.__FVME=c0;window.__SBB=sb;hide();okRes(true);
    sb.from('membros').select('*').eq('user_id',s.user.id).maybeSingle().then(async r=>{if(r.error||!r.data)return;ls('fv-me',JSON.stringify(r.data));window.__FVME=r.data;if(r.data.ativo===false){let adm=false;try{adm=(await sb.rpc('is_admin')).data===true}catch(e){}if(!adm){try{await sb.auth.signOut()}catch(e){}ls('fv-me',null);try{localStorage.removeItem('rep.band')}catch(e){}location.reload()}}},()=>{});return}}
@@ -47,7 +48,9 @@ async function check(){let s=null;try{s=(await sb.auth.getSession()).data.sessio
  if(!m||m.ativo===false){if(navigator.onLine){let adm=false;try{adm=(await sb.rpc('is_admin')).data===true}catch(e){}if(!adm){await sb.auth.signOut();loginForm('Seu acesso não está ativo. Fale com a liderança.');return}}}
  window.__FVME=m;window.__SBB=sb;hide();okRes(true)}
 window.fvSair=async()=>{try{await sb.auth.signOut()}catch(e){}ls('fv-me',null);window.__FVSETROLE(null);try{localStorage.removeItem('rep.band')}catch(e){}location.reload()};
-async function start(){document.documentElement.style.visibility='hidden';if(Object.keys(CFG).length)cfgLoad();else await cfgLoad();
+/* já entrou antes neste aparelho? mostra na hora a última versão salva; a conferência do login acontece por trás */
+const warm=()=>{try{const a=JSON.parse(lg('fv-band-auth')||sessionStorage.getItem('fv-band-auth')||'null'),u=a&&(a.user||(a.currentSession&&a.currentSession.user)),m=JSON.parse(lg('fv-me')||'null');return!!(u&&m&&m.user_id==u.id&&m.ativo!==false&&lg('rep.band'))}catch(e){return false}};
+async function start(){if(!warm())document.documentElement.style.visibility='hidden';if(Object.keys(CFG).length)cfgLoad();else await cfgLoad();
  try{await loadJs()}catch(e){ui(`<form>${head}<p>Sem conexão para entrar. Verifique a internet e recarregue a página.</p></form>`);return}
  sb=window.supabase.createClient(SBU,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:store,storageKey:'fv-band-auth'}});
  const go=()=>check().catch(()=>loginForm('Sem conexão com o servidor. Tente de novo.'));if(document.body)go();else document.addEventListener('DOMContentLoaded',go)}
