@@ -298,9 +298,12 @@ const pubList=l=>{const c=JSON.parse(JSON.stringify(l));delete c.pub;delete c.re
 /* aviso de nova versão (site e administração) */
 let VNEW=0;function verChk(){if(!(window.__B6SB||window.__B6SITE)||!navigator.onLine||VNEW)return;fetch((window.__B6SB?'../':'')+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(async j=>{if(!j||!j.v||j.v==VER)return;VNEW=1;
  /* versão nova: baixa por trás, sem aviso; entra na próxima vez que o app for aberto ou voltar para a tela */
- try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}}).catch(()=>{})}
+ try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{await fetch(location.pathname,{cache:'reload'})}catch(e){}
+ /* recém-aberto e ainda sem uso (ou sem dados): já entra na versão nova */
+ if((!S.lists.length||performance.now()<25000&&!window.__FVUSED)&&!(window.dlg&&dlg.open))location.reload()}).catch(()=>{})}
+addEventListener('pointerdown',()=>{window.__FVUSED=1},{once:true,capture:true});
 document.addEventListener('visibilitychange',()=>{try{if(VNEW&&document.visibilityState=='visible'&&!document.body.classList.contains('fs')&&!(window.dlg&&dlg.open)&&![...document.querySelectorAll('audio,video')].some(a=>!a.paused)&&!(typeof FXPLAYING!='undefined'&&FXPLAYING))location.reload()}catch(e){}});
-setTimeout(verChk,8000);setInterval(verChk,15*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verChk()});
+setTimeout(verChk,1200);setInterval(verChk,15*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verChk()});
 
 /* avisos no celular (notificações) */
 const PUSHK='BD98SIeJx249KaMZa_KDzXDSX_gH9PnS0VRD1zNbRFe4XDEjP0gsG7Jo8zX_TOENMMUSXhV64Qu9Yd02U7YKl4E',SBR='https://hofrthndlstofytlapzk.supabase.co/rest/v1/rpc/',SBK='sb_publishable_Hmstttzx95SEN24Olsuk0g_AuPGnkX7';
@@ -1997,7 +2000,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='29/11/2026 · 433';
+const VER='29/11/2026 · 434';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
