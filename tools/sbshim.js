@@ -21,18 +21,18 @@ function ui(html){if(!box){const s=document.createElement('style');s.textContent
 const hide=()=>{if(box)box.hidden=true};
 const head='<div class="bd">B6</div><h1>Fervor</h1>';
 let okRes;const ready=new Promise(r=>okRes=r);
-function pwForm(title,after){ui(`<form id="b6f">${head}<p>${title}</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><div class="er"></div><button type="submit">Salvar senha</button>${after?'<button type="button" class="l" id="b6v">Cancelar</button>':''}</form>`);
+function pwForm(title,after){ui(`<form id="b6f">${head}<p>${title}</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required><div class="er"></div><button type="submit">Salvar senha</button>${after?'<button type="button" class="l" id="b6v">Cancelar</button>':''}</form>`);
  if(after)box.querySelector('#b6v').onclick=()=>{hide();after()};
  box.querySelector('#b6f').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#b6p').value,b=box.querySelector('#b6q').value,er=box.querySelector('.er');
   if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});
   if(error){er.textContent=pwErr(error);return}hide();if(after)after();else check();try{toast('Senha alterada')}catch(x){}}}
 
-const pwErr=e=>/same|different/i.test(e.message||'')?'A nova senha precisa ser diferente da atual.':/weak|short|least|characters/i.test(e.message||'')?'Senha fraca: use pelo menos 8 caracteres, misturando letras e números.':'Não foi possível salvar: '+e.message;
+const pwErr=e=>/same|different/i.test(e.message||'')?'A nova senha precisa ser diferente da atual.':/weak|short|least|characters/i.test(e.message||'')?'Esta senha não foi aceita. Tente outra.':'Não foi possível salvar: '+e.message;
 function pwFirst(session){const nm=((session.user.email||'').split('@')[0]||'').replace(/</g,'');
- ui(`<form id="b6f">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Para proteger a conta, crie agora uma senha só sua, diferente da que você recebeu.</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><p style="font-size:.78rem">Dica: use uma frase curta que só você saiba, com letras e números.</p><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="b6o">Sair</button></form>`);
+ ui(`<form id="b6f">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Para proteger a conta, crie agora uma senha só sua, diferente da que você recebeu.</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required><p style="font-size:.78rem">Dica: use uma frase curta que só você saiba, com letras e números.</p><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="b6o">Sair</button></form>`);
  box.querySelector('#b6o').onclick=out;
  box.querySelector('#b6f').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#b6p').value,b=box.querySelector('#b6q').value,er=box.querySelector('.er');
-  if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return}if(a!==b){er.textContent='As senhas não conferem.';return}
+  if(!a){er.textContent='Digite a nova senha.';return}if(a!==b){er.textContent='As senhas não conferem.';return}
   er.className='er';er.textContent='Salvando…';const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});
   if(error){er.textContent=pwErr(error);return}try{localStorage.setItem(OK,session.user.id)}catch(x){}hide();okRes(session);setTimeout(()=>{try{toast('Senha criada. Bem-vindo(a)!')}catch(x){}},800)}}
 async function mfaForm(msg){const {data}=await sb.auth.mfa.listFactors();const f=data&&data.totp&&data.totp.find(x=>x.status==='verified');if(!f){check();return}

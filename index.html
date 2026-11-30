@@ -1087,18 +1087,18 @@ function ui(html){if(!box){const s=document.createElement('style');s.textContent
 const hide=()=>{if(box)box.hidden=true};
 const head='<div class="bd">B6</div><h1>Fervor</h1>';
 let okRes;const ready=new Promise(r=>okRes=r);
-function pwForm(title,after){ui(`<form id="b6f">${head}<p>${title}</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><div class="er"></div><button type="submit">Salvar senha</button>${after?'<button type="button" class="l" id="b6v">Cancelar</button>':''}</form>`);
+function pwForm(title,after){ui(`<form id="b6f">${head}<p>${title}</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required><div class="er"></div><button type="submit">Salvar senha</button>${after?'<button type="button" class="l" id="b6v">Cancelar</button>':''}</form>`);
  if(after)box.querySelector('#b6v').onclick=()=>{hide();after()};
  box.querySelector('#b6f').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#b6p').value,b=box.querySelector('#b6q').value,er=box.querySelector('.er');
   if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});
   if(error){er.textContent=pwErr(error);return}hide();if(after)after();else check();try{toast('Senha alterada')}catch(x){}}}
 
-const pwErr=e=>/same|different/i.test(e.message||'')?'A nova senha precisa ser diferente da atual.':/weak|short|least|characters/i.test(e.message||'')?'Senha fraca: use pelo menos 8 caracteres, misturando letras e números.':'Não foi possível salvar: '+e.message;
+const pwErr=e=>/same|different/i.test(e.message||'')?'A nova senha precisa ser diferente da atual.':/weak|short|least|characters/i.test(e.message||'')?'Esta senha não foi aceita. Tente outra.':'Não foi possível salvar: '+e.message;
 function pwFirst(session){const nm=((session.user.email||'').split('@')[0]||'').replace(/</g,'');
- ui(`<form id="b6f">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Para proteger a conta, crie agora uma senha só sua, diferente da que você recebeu.</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><p style="font-size:.78rem">Dica: use uma frase curta que só você saiba, com letras e números.</p><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="b6o">Sair</button></form>`);
+ ui(`<form id="b6f">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Para proteger a conta, crie agora uma senha só sua, diferente da que você recebeu.</p><input id="b6p" type="password" autocomplete="new-password" placeholder="Nova senha" required><input id="b6q" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required><p style="font-size:.78rem">Dica: use uma frase curta que só você saiba, com letras e números.</p><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="b6o">Sair</button></form>`);
  box.querySelector('#b6o').onclick=out;
  box.querySelector('#b6f').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#b6p').value,b=box.querySelector('#b6q').value,er=box.querySelector('.er');
-  if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return}if(a!==b){er.textContent='As senhas não conferem.';return}
+  if(!a){er.textContent='Digite a nova senha.';return}if(a!==b){er.textContent='As senhas não conferem.';return}
   er.className='er';er.textContent='Salvando…';const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});
   if(error){er.textContent=pwErr(error);return}try{localStorage.setItem(OK,session.user.id)}catch(x){}hide();okRes(session);setTimeout(()=>{try{toast('Senha criada. Bem-vindo(a)!')}catch(x){}},800)}}
 async function mfaForm(msg){const {data}=await sb.auth.mfa.listFactors();const f=data&&data.totp&&data.totp.find(x=>x.status==='verified');if(!f){check();return}
@@ -1199,15 +1199,15 @@ function forgot(em0){ui(`<form id="fvf">${head}<p>Digite o e-mail do seu acesso.
   if(error&&/rate|seconds|many|limit/i.test(error.message||'')){er.style.color='#ff8a8a';er.textContent='Aguarde alguns minutos e tente de novo.';return}
   if(error&&!/not found|invalid/i.test(error.message||'')){er.style.color='#ff8a8a';er.textContent='Não foi possível enviar agora. Tente de novo em instantes.';return}
   const w=wa(),nm=String(CFG.nome_contato||'a liderança').replace(/</g,'');ui(`<form>${head}<p><b style="color:#fff">Pronto!</b> Se este e-mail tiver acesso ao Fervor, você vai receber em instantes um e-mail do Fervor com o assunto <b style="color:#fff">“Fervor: crie sua nova senha”</b>. Toque no botão dele para criar a senha. Confira também o spam.</p><p style="font-size:.85rem">O link vale por 1 hora. Não recebeu? Fale com ${nm}.</p>${w?`<a href="${w}?text=${encodeURIComponent('Olá! Esqueci minha senha do Fervor e não recebi o e-mail. Pode me ajudar?')}" target="_blank" rel="noopener" style="text-align:center;font-weight:700;padding:12px;border-radius:10px;background:#25D366;color:#04120a;text-decoration:none">Chamar no WhatsApp</a>`:''}<button type="button" class="l" id="fvv">Voltar ao login</button></form>`);box.querySelector('#fvv').onclick=()=>loginForm()}}
-function pwRec(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Nova senha.</b> Crie uma senha só sua para entrar no Fervor.</p><input id="fvp" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="fvq" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="fvo">Cancelar</button></form>`);
+function pwRec(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Nova senha.</b> Crie uma senha só sua para entrar no Fervor.</p><input id="fvp" type="password" autocomplete="new-password" placeholder="Nova senha" required><input id="fvq" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="fvo">Cancelar</button></form>`);
  box.querySelector('#fvo').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}loginForm()};
  box.querySelector('#fvf').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#fvp').value,b=box.querySelector('#fvq').value,er=box.querySelector('.er');
-  if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return}if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';
+  if(!a){er.textContent='Digite a nova senha.';return}if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';
   const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});if(error){er.textContent=/same|different/i.test(error.message)?'A nova senha precisa ser diferente da atual.':'Não foi possível salvar: '+error.message;return}check()}}
-function pwFirst(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Crie agora uma senha só sua, diferente da que você recebeu.</p><input id="fvp" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="fvq" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="fvo">Sair</button></form>`);
+function pwFirst(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Crie agora uma senha só sua, diferente da que você recebeu.</p><input id="fvp" type="password" autocomplete="new-password" placeholder="Nova senha" required><input id="fvq" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="fvo">Sair</button></form>`);
  box.querySelector('#fvo').onclick=async()=>{await sb.auth.signOut();loginForm()};
  box.querySelector('#fvf').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#fvp').value,b=box.querySelector('#fvq').value,er=box.querySelector('.er');
-  if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return}if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';
+  if(!a){er.textContent='Digite a nova senha.';return}if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';
   const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});if(error){er.textContent=/same|different/i.test(error.message)?'A nova senha precisa ser diferente da atual.':'Não foi possível salvar: '+error.message;return}check()}}
 async function check(){let s=null;try{s=(await sb.auth.getSession()).data.session}catch(e){}
  if(!s){wipe();loginForm();return}
@@ -1241,6 +1241,6 @@ const user={isOwner:async()=>false,canEdit:async()=>false,id:async()=>(window.__
 window.__B6SITE=1;window.claude={use:async n=>{await ready;return n=='db'?db:n=='user'?user:null}};})();
 
 </script>
-<script src="app.js?v=437"></script></body></html>
+<script src="app.js?v=438"></script></body></html>
 
 </body></html>
