@@ -1188,10 +1188,22 @@ const hide=()=>{if(box)box.hidden=true;document.documentElement.style.visibility
 const wipe=()=>{['rep.band','fv-me','rep.me','rep.cf','rep.lemb'].forEach(k=>ls(k,null))};
 const wa=()=>{const n=String(CFG.whats_contato||'').replace(/\D/g,'');return n?'https://wa.me/'+(n.length<=11?'55'+n:n):''};
 function loginForm(msg){ui(`<form id="fvf">${head}<input id="fve" type="email" autocomplete="username" placeholder="E-mail" required><input id="fvp" type="password" autocomplete="current-password" placeholder="Senha" required><label class="k"><input type="checkbox" id="fvk"${keep()?' checked':''}>Manter conectado neste aparelho</label><div class="er">${msg||''}</div><button type="submit">Entrar</button><button type="button" class="l" id="fvr">Esqueci minha senha</button><button type="button" class="l" style="font-size:.78rem;color:#8FA1B8;font-weight:400" onclick="window.privD&&privD()">Como usamos seus dados</button></form>`);
- box.querySelector('#fvr').onclick=()=>{const w=wa(),nm=String(CFG.nome_contato||'a facilitadora');ui(`<form>${head}<p>Para receber uma nova senha temporária, fale com ${nm.replace(/</g,'')}.</p>${w?`<a href="${w}?text=${encodeURIComponent('Olá! Esqueci minha senha do Fervor. Pode me mandar uma nova senha temporária?')}" target="_blank" rel="noopener" style="text-align:center;font-weight:700;padding:12px;border-radius:10px;background:#25D366;color:#04120a;text-decoration:none">Chamar no WhatsApp</a>`:''}<button type="button" class="l" id="fvv">Voltar</button></form>`);box.querySelector('#fvv').onclick=()=>loginForm()};
+ box.querySelector('#fvr').onclick=()=>forgot(box.querySelector('#fve').value.trim());
  box.querySelector('#fvf').onsubmit=async e=>{e.preventDefault();const er=box.querySelector('.er');er.textContent='Entrando…';ls('fv-keep',box.querySelector('#fvk').checked?'1':'0');
   const {error}=await sb.auth.signInWithPassword({email:box.querySelector('#fve').value.trim(),password:box.querySelector('#fvp').value});
   if(error){er.textContent=/invalid/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message;return}check()}}
+function forgot(em0){ui(`<form id="fvf">${head}<p>Digite o e-mail do seu acesso. Enviaremos um e-mail do Fervor com o link para criar uma nova senha.</p><input id="fve" type="email" autocomplete="username" placeholder="E-mail" value="${String(em0||'').replace(/[<>"&]/g,'')}" required><div class="er"></div><button type="submit">Enviar link por e-mail</button><button type="button" class="l" id="fvv">Voltar</button></form>`);
+ box.querySelector('#fvv').onclick=()=>loginForm();
+ box.querySelector('#fvf').onsubmit=async e=>{e.preventDefault();const er=box.querySelector('.er'),em=box.querySelector('#fve').value.trim().toLowerCase(),btn=box.querySelector('button[type=submit]');if(!em)return;btn.disabled=true;er.style.color='#B6C3D4';er.textContent='Enviando…';
+  const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/'});btn.disabled=false;
+  if(error&&/rate|seconds|many|limit/i.test(error.message||'')){er.style.color='#ff8a8a';er.textContent='Aguarde alguns minutos e tente de novo.';return}
+  if(error&&!/not found|invalid/i.test(error.message||'')){er.style.color='#ff8a8a';er.textContent='Não foi possível enviar agora. Tente de novo em instantes.';return}
+  const w=wa(),nm=String(CFG.nome_contato||'a liderança').replace(/</g,'');ui(`<form>${head}<p><b style="color:#fff">Pronto!</b> Se este e-mail tiver acesso ao Fervor, você vai receber em instantes uma mensagem do Fervor com o link para criar a nova senha. Confira também o spam.</p><p style="font-size:.85rem">O link vale por 1 hora. Não recebeu? Fale com ${nm}.</p>${w?`<a href="${w}?text=${encodeURIComponent('Olá! Esqueci minha senha do Fervor e não recebi o e-mail. Pode me ajudar?')}" target="_blank" rel="noopener" style="text-align:center;font-weight:700;padding:12px;border-radius:10px;background:#25D366;color:#04120a;text-decoration:none">Chamar no WhatsApp</a>`:''}<button type="button" class="l" id="fvv">Voltar ao login</button></form>`);box.querySelector('#fvv').onclick=()=>loginForm()}}
+function pwRec(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Nova senha.</b> Crie uma senha só sua para entrar no Fervor.</p><input id="fvp" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="fvq" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="fvo">Cancelar</button></form>`);
+ box.querySelector('#fvo').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}loginForm()};
+ box.querySelector('#fvf').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#fvp').value,b=box.querySelector('#fvq').value,er=box.querySelector('.er');
+  if(a.length<8){er.textContent='Use pelo menos 8 caracteres.';return}if(a!==b){er.textContent='As senhas não conferem.';return}er.textContent='Salvando…';
+  const {error}=await sb.auth.updateUser({password:a,data:{pw_ok:true}});if(error){er.textContent=/same|different/i.test(error.message)?'A nova senha precisa ser diferente da atual.':'Não foi possível salvar: '+error.message;return}check()}}
 function pwFirst(){ui(`<form id="fvf">${head}<p><b style="color:#fff">Bem-vindo(a)!</b> Este é o seu primeiro acesso. Crie agora uma senha só sua, diferente da que você recebeu.</p><input id="fvp" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" minlength="8" required><input id="fvq" type="password" autocomplete="new-password" placeholder="Repita a nova senha" minlength="8" required><div class="er"></div><button type="submit">Salvar e entrar</button><button type="button" class="l" id="fvo">Sair</button></form>`);
  box.querySelector('#fvo').onclick=async()=>{await sb.auth.signOut();loginForm()};
  box.querySelector('#fvf').onsubmit=async e=>{e.preventDefault();const a=box.querySelector('#fvp').value,b=box.querySelector('#fvq').value,er=box.querySelector('.er');
@@ -1215,7 +1227,10 @@ const warm=()=>{try{const a=JSON.parse(lg('fv-band-auth')||sessionStorage.getIte
 async function start(){if(!warm())document.documentElement.style.visibility='hidden';if(Object.keys(CFG).length)cfgLoad();else await cfgLoad();
  try{await loadJs()}catch(e){ui(`<form>${head}<p>Sem conexão para entrar. Verifique a internet e recarregue a página.</p></form>`);return}
  sb=window.supabase.createClient(SBU,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:store,storageKey:'fv-band-auth'}});
- const go=()=>check().catch(()=>loginForm('Sem conexão com o servidor. Tente de novo.'));if(document.body)go();else document.addEventListener('DOMContentLoaded',go)}
+ let REC=0;const H=location.hash||'';if(/type=recovery/.test(H))sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&!REC){REC=1;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}document.body?pwRec():document.addEventListener('DOMContentLoaded',pwRec)}});
+ const go=()=>{if(/error_code=|error=access_denied/.test(H)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}loginForm('Este link venceu ou já foi usado. Toque em "Esqueci minha senha" para receber outro.');return}
+  if(/type=recovery/.test(H)){setTimeout(()=>{if(!REC)loginForm('Não foi possível abrir o link. Peça outro em "Esqueci minha senha".')},6000);return}
+  check().catch(()=>loginForm('Sem conexão com o servidor. Tente de novo.'))};if(document.body)go();else document.addEventListener('DOMContentLoaded',go)}
 start();
 const pub=async()=>{await ready;let o,all=[],f=0;
  for(;;){const {data,error}=await sb.from('pub').select('id,j').order('id').range(f,f+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;f+=1000}o=toObj(all)
@@ -1226,6 +1241,6 @@ const user={isOwner:async()=>false,canEdit:async()=>false,id:async()=>(window.__
 window.__B6SITE=1;window.claude={use:async n=>{await ready;return n=='db'?db:n=='user'?user:null}};})();
 
 </script>
-<script src="app.js?v=435"></script></body></html>
+<script src="app.js?v=436"></script></body></html>
 
 </body></html>
