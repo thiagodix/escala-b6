@@ -2002,7 +2002,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='07/12/2026 · 440';
+const VER='07/12/2026 · 441';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3266,6 +3266,18 @@ async function fvEmailSv(){const c=FVC(),v=($('#fe_a').value||'').trim().toLower
   wr(tm);if(Object.keys(Q).length){clearTimeout(tf);tf=setTimeout(fl,1500)}if(ch){try{LI={}}catch(e){}R()}}catch(e){}};
  setTimeout(()=>window.prefsPull(),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>window.prefsPull(),800)})}
 /* Líder de louvor: edita repertório e escala, mas não mexe em acessos nem em configurações */
-if(window.__FVLIDER)document.body.classList.add('lider');
+try{document.body.classList.toggle('lider',localStorage.getItem('fv-lider')=='1')}catch(e){}
 async function memLid(id){const m=(FV_MEM||[]).find(x=>x.id==id);if(!m||!m.user_id)return;const c=FVC(),on=FV_LID.has(m.user_id);
  ask(on?'Tirar o perfil de líder de louvor de '+m.nome+'?':'Tornar '+m.nome+' líder de louvor? Esta pessoa passa a editar repertórios, músicas e escalas, mas não mexe em acessos nem em configurações.',async()=>{const r=on?await c.from('lideres').delete().eq('user_id',m.user_id):await c.from('lideres').insert({user_id:m.user_id});if(r.error)return say('Não consegui: '+r.error.message);acD()},on?'Tirar':'Tornar líder')}
+/* Programação da semana: pedido automático para ativar, ligação do aparelho ao membro e chave nos Ajustes */
+const semInst=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+async function semSub(){try{if(!pushOk())return null;const r=await navigator.serviceWorker.getRegistration();return r&&await r.pushManager.getSubscription()}catch(e){return null}}
+async function pushLink(){const c=FVC();if(!c||!ME_M)return;try{const s=await semSub();if(!s||Notification.permission!='granted')return;const j=s.toJSON();await c.rpc('salvar_aviso',{ep:j.endpoint,p256dh:j.keys.p256dh,au:j.keys.auth})}catch(e){}}
+setTimeout(()=>{try{if(sessionStorage.getItem('rep.plk'))return;sessionStorage.setItem('rep.plk','1')}catch(e){}pushLink()},7000);
+function semCard(){if(!S.band||!ME_M||!pushOk()||uLs('semx')||Notification.permission!='default'||!semInst())return'';
+ return`<div class="hjrt hjpf" role="button" tabindex="0" onclick="semOn()"><span class="hjrti">${UI.sp}</span><span class="hjrtx"><b>Receba a programação da semana</b><small>Toda segunda: o ensaio e o culto, com horário e local. Toque para ativar.</small></span><button type="button" class="hjrtc" aria-label="Ocultar" onclick="event.stopPropagation();uLs('semx',1);R()">${UI.x}</button></div>`}
+async function semOn(){await pushOn();await pushLink();R()}
+{const _h=vHoje;vHoje=function(){let h=_h.apply(this,arguments);try{const c=semCard();if(c)h=h.replace('</h1>','</h1>'+c)}catch(e){}return h}}
+async function semSet(on){try{const s=await semSub();if(!s)return;await rpcB('aviso_semana_set',{ep:s.endpoint,p_on:!!on})}catch(e){say('Não consegui salvar.')}}
+{const _p=cfgPush;cfgPush=async function(){await _p.apply(this,arguments);try{const e=document.getElementById('cfpush');if(!e||document.getElementById('cfsem')||!/Ativados/.test(e.textContent))return;const s=await semSub();let on=true;if(s){try{const r=await fetch(SBR+'aviso_semana_get',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({ep:s.endpoint})});if(r.ok)on=(await r.json())!==false}catch(x){}}
+ e.insertAdjacentHTML('afterend',`<label class="cfr" id="cfsem" data-s="programação da semana ensaio culto segunda aviso">${CFI('#0A84FF','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')}<span class="cfx"><b>Programação da semana</b><small>Toda segunda: ensaio e culto, com horário e local</small></span><input type="checkbox" class="swt"${on?' checked':''} onchange="semSet(this.checked)"></label>`)}catch(x){}}}

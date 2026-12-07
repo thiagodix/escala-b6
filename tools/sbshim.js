@@ -63,8 +63,9 @@ async function check(){if(recovering)return;
  if(!session){const u=offSess();if(u&&!navigator.onLine){hide();okRes({user:u});return}out();return}
  window.__FVUID=session.user.id;
  try{const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2'){mfaForm();return}}catch(e){}
- let adm=null;try{const {data,error}=await sb.rpc('is_admin');if(error)throw error;adm=data===true}catch(e){if(localStorage.getItem(OK)===session.user.id){hide();okRes(session);return}ui(`<form>${head}<p>Sem conexão com o servidor. Verifique a internet e recarregue a página.</p></form>`);return}
- if(!adm){try{localStorage.removeItem(OK)}catch(e){}toBand(false);return}
+ let adm=null;try{const {data,error}=await sb.rpc('is_lider');if(error)throw error;adm=data===true}catch(e){if(localStorage.getItem(OK)===session.user.id){hide();okRes(session);return}ui(`<form>${head}<p>Sem conexão com o servidor. Verifique a internet e recarregue a página.</p></form>`);return}
+ if(!adm){try{localStorage.removeItem(OK);localStorage.removeItem('fv-lider')}catch(e){}toBand(false);return}
+ try{const q=await sb.rpc('is_admin');if(!q.error)localStorage.setItem('fv-lider',q.data===true?'':'1')}catch(e){}
  if(!(session.user.user_metadata||{}).pw_ok){pwFirst(session);return}
  try{localStorage.setItem(OK,session.user.id)}catch(e){}hide();okRes(session)}
 window.b6Conta=async()=>{const {data:{session}}=await sb.auth.getSession();const em=session&&session.user.email||'';let mf=false;try{const r=await sb.auth.mfa.listFactors();mf=!!(r.data&&r.data.totp&&r.data.totp.some(x=>x.status==='verified'))}catch(e){}

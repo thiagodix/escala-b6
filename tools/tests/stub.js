@@ -32,7 +32,7 @@ function createClient(u,k,o){const st=(o&&o.auth&&o.auth.storage)||null;const ke
   resetPasswordForEmail:async()=>({error:null}),
   mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:'aal1',nextLevel:'aal1'}}),listFactors:async()=>({data:{all:[],totp:[]}})}},
  from:Q,
- rpc:async n=>{const s=gs();const adm=s&&tb('admins').some(a=>a.user_id==s.user.id);if(n=='is_admin')return{data:!!adm,error:null};if(n=='total_avisos')return{data:0,error:null};return{data:null,error:null}},
+ rpc:async n=>{const s=gs();const adm=s&&tb('admins').some(a=>a.user_id==s.user.id);if(n=='is_admin'||n=='is_lider')return{data:!!adm,error:null};if(n=='total_avisos')return{data:0,error:null};return{data:null,error:null}},
  functions:{invoke:async(n,{body})=>{if(n!='gerenciar-acesso')return{data:{ok:true},error:null};if(body.acao=='excluir_minha_conta'){const ss=gs();const M=tb('membros');const m=M.find(x=>x.user_id==ss.user.id);if(m){Object.assign(m,{email:null,whatsapp:null,instagram:null,foto_url:null,ativo:false,user_id:null});put('membros',M);put('disponibilidade',tb('disponibilidade').filter(d=>d.membro_id!=m.id))}setUsers(users().filter(u=>u.id!=ss.user.id));return{data:{ok:true},error:null}}const M=tb('membros'),m=M.find(x=>x.id==body.membro_id);const a=users();
   if(body.acao=='criar'){const senha='Louvor-'+String(Math.floor(Math.random()*1e4)).padStart(4,'0'),id=uid();a.push({id,email:m.email,password:senha,meta:{pw_ok:false}});setUsers(a);m.user_id=id;put('membros',M);return{data:{ok:true,email:m.email,senha},error:null}}
   if(body.acao=='resetar'){const u=a.find(x=>x.id==m.user_id);u.password='Altar-1234';u.meta.pw_ok=false;setUsers(a);return{data:{ok:true,email:u.email,senha:'Altar-1234'},error:null}}

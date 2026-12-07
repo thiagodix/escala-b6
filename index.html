@@ -1057,6 +1057,7 @@ dialog.retro[data-th="1"]{background:radial-gradient(120% 80% at 85% 10%,#0a4a52
 dialog.retro[data-th="2"]{background:radial-gradient(120% 80% at 15% 90%,#5a1a3a 0%,#0b1f2e 55%,#050507 100%)}
 dialog.retro[data-th="3"]{background:radial-gradient(120% 80% at 80% 80%,#1d2f6b 0%,#0b1f2e 55%,#050507 100%)}
 dialog.retro[data-th="4"]{background:radial-gradient(120% 80% at 30% 20%,#4a3a0a 0%,#0b1f2e 55%,#050507 100%)}
+body.lider [onclick*="acD()"],body.lider [onclick*="secD()"]{display:none}
 </style></head><body>
 <header><button type="button" id="nvb" class="nvb" hidden onclick="bkGo()" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button><svg class="lg" height="30" viewBox="0 0 720 160" preserveAspectRatio="xMinYMid slice" role="link" tabindex="0" style="cursor:pointer" aria-label="Escala B6 — ir para o início"><g transform="scale(.3125)"><circle cx="256" cy="256" r="256" fill="#000"/><circle cx="256" cy="256" r="226" fill="none" stroke="#fff" stroke-width="14"/><text x="256" y="338" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="232" font-weight="800" letter-spacing="-6" fill="#fff">B6</text></g><text x="190" y="112" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',Arial,sans-serif" font-size="92" font-weight="700" letter-spacing="-2" fill="currentColor">Escala</text></svg><span id="hti" aria-hidden="true"></span><div class="tabs"><button data-t="hoje" onclick="tab('hoje')">Hoje</button> <button data-t="chat" class="tch" onclick="tab('chat')">Chat<i class="chbg" hidden></i></button> <button data-t="lists" onclick="tab('lists')">Repertórios</button> <button data-t="songs" onclick="tab('songs')">Músicas</button> <button data-t="dash" onclick="tab('dash')">Painel</button> <button data-t="esp" onclick="tab('esp')">Espiritual</button></div>
 <input id="q" placeholder="Buscar por artista ou nome da música" oninput="qin(this.value)">
@@ -1133,8 +1134,9 @@ async function check(){if(recovering)return;
  if(!session){const u=offSess();if(u&&!navigator.onLine){hide();okRes({user:u});return}out();return}
  window.__FVUID=session.user.id;
  try{const a=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a.data&&a.data.nextLevel==='aal2'&&a.data.currentLevel!=='aal2'){mfaForm();return}}catch(e){}
- let adm=null;try{const {data,error}=await sb.rpc('is_admin');if(error)throw error;adm=data===true}catch(e){if(localStorage.getItem(OK)===session.user.id){hide();okRes(session);return}ui(`<form>${head}<p>Sem conexão com o servidor. Verifique a internet e recarregue a página.</p></form>`);return}
- if(!adm){try{localStorage.removeItem(OK)}catch(e){}toBand(false);return}
+ let adm=null;try{const {data,error}=await sb.rpc('is_lider');if(error)throw error;adm=data===true}catch(e){if(localStorage.getItem(OK)===session.user.id){hide();okRes(session);return}ui(`<form>${head}<p>Sem conexão com o servidor. Verifique a internet e recarregue a página.</p></form>`);return}
+ if(!adm){try{localStorage.removeItem(OK);localStorage.removeItem('fv-lider')}catch(e){}toBand(false);return}
+ try{const q=await sb.rpc('is_admin');if(!q.error)localStorage.setItem('fv-lider',q.data===true?'':'1')}catch(e){}
  if(!(session.user.user_metadata||{}).pw_ok){pwFirst(session);return}
  try{localStorage.setItem(OK,session.user.id)}catch(e){}hide();okRes(session)}
 window.b6Conta=async()=>{const {data:{session}}=await sb.auth.getSession();const em=session&&session.user.email||'';let mf=false;try{const r=await sb.auth.mfa.listFactors();mf=!!(r.data&&r.data.totp&&r.data.totp.some(x=>x.status==='verified'))}catch(e){}
@@ -1217,7 +1219,7 @@ async function check(){let s=null;try{s=(await sb.auth.getSession()).data.sessio
  if(!s){wipe();loginForm();return}
  if(!(s.user.user_metadata||{}).pw_ok&&navigator.onLine){pwFirst();return}
  /* administrador? entra no painel completo, sem outra tela de login (quem já é integrante conhecido não espera essa conferência) */
- const admChk=async()=>{let adm=null;try{const r=await sb.rpc('is_admin');if(!r.error)adm=r.data===true}catch(e){}if(adm===true){window.__FVSETROLE(s.user.id,true);location.reload();return true}if(adm===false)window.__FVSETROLE(s.user.id,false);return false};
+ const admChk=async()=>{let adm=null;try{const r=await sb.rpc('is_lider');if(!r.error)adm=r.data===true}catch(e){}if(adm===true){try{const q=await sb.rpc('is_admin');if(!q.error)localStorage.setItem('fv-lider',q.data===true?'':'1')}catch(e){}window.__FVSETROLE(s.user.id,true);location.reload();return true}if(adm===false){try{localStorage.removeItem('fv-lider')}catch(e){}window.__FVSETROLE(s.user.id,false)}return false};
  {let k=null;try{const x=JSON.parse(lg('fv-me')||'null');if(x&&x.user_id==s.user.id&&x.ativo!==false)k=x}catch(e){}if(navigator.onLine){if(k)admChk();else if(await admChk())return}}
  {let c0=null;try{const x=JSON.parse(lg('fv-me')||'null');if(x&&x.user_id==s.user.id&&x.ativo!==false)c0=x}catch(e){}
   if(c0&&navigator.onLine){window.__FVME=c0;window.__SBB=sb;hide();okRes(true);
@@ -1245,6 +1247,6 @@ const user={isOwner:async()=>false,canEdit:async()=>false,id:async()=>(window.__
 window.__B6SITE=1;window.claude={use:async n=>{await ready;return n=='db'?db:n=='user'?user:null}};})();
 
 </script>
-<script src="app.js?v=440"></script></body></html>
+<script src="app.js?v=441"></script></body></html>
 
 </body></html>

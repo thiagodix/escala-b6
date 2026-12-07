@@ -51,7 +51,7 @@ async function check(){let s=null;try{s=(await sb.auth.getSession()).data.sessio
  if(!s){wipe();loginForm();return}
  if(!(s.user.user_metadata||{}).pw_ok&&navigator.onLine){pwFirst();return}
  /* administrador? entra no painel completo, sem outra tela de login (quem já é integrante conhecido não espera essa conferência) */
- const admChk=async()=>{let adm=null;try{const r=await sb.rpc('is_admin');if(!r.error)adm=r.data===true}catch(e){}if(adm===true){window.__FVSETROLE(s.user.id,true);location.reload();return true}if(adm===false)window.__FVSETROLE(s.user.id,false);return false};
+ const admChk=async()=>{let adm=null;try{const r=await sb.rpc('is_lider');if(!r.error)adm=r.data===true}catch(e){}if(adm===true){try{const q=await sb.rpc('is_admin');if(!q.error)localStorage.setItem('fv-lider',q.data===true?'':'1')}catch(e){}window.__FVSETROLE(s.user.id,true);location.reload();return true}if(adm===false){try{localStorage.removeItem('fv-lider')}catch(e){}window.__FVSETROLE(s.user.id,false)}return false};
  {let k=null;try{const x=JSON.parse(lg('fv-me')||'null');if(x&&x.user_id==s.user.id&&x.ativo!==false)k=x}catch(e){}if(navigator.onLine){if(k)admChk();else if(await admChk())return}}
  {let c0=null;try{const x=JSON.parse(lg('fv-me')||'null');if(x&&x.user_id==s.user.id&&x.ativo!==false)c0=x}catch(e){}
   if(c0&&navigator.onLine){window.__FVME=c0;window.__SBB=sb;hide();okRes(true);
