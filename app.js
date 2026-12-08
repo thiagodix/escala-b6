@@ -2002,7 +2002,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='07/12/2026 · 441';
+const VER='08/12/2026 · 442';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -2169,7 +2169,8 @@ function uiRest(){try{const o=JSON.parse(localStorage.getItem('rep.ui')||'null')
  if(o.tab=='lists'&&S.lists.some(l=>l.id==o.lv)){S.tab='lists';S.lv=o.lv;S.lvm=o.lvm;return 1}}catch(e){}return 0}
 /* back button (3) */
 function canBack(){if(dlg.open||(window.d2&&d2.open))return 1;if(FS)return 1;if(S.tab=='songs'&&S.ctx)return 1;if(MOB()&&!S.band){if(S.tab=='songs')return!!(S.hide&&S.sel);return!!S.lvm}if(S.band&&MOB()&&S.tab=='lists')return!!S.lvm;if(S.band&&MOB()&&S.tab=='songs')return!!(S.hide&&S.sel&&!S.ctx);return 0}
-function doBack(){if(window.d2&&d2.open){d2.close();return}if(dlg.open){dlg.close();return}if(FS){fsExit();if(S.ctx&&S.fsl===0){}return}if(S.tab=='songs'&&S.ctx){const id=S.ctx;S.tab='lists';S.lv=id;S.lvm=1;S.ctx=null;R();return}if(S.tab=='songs'){S.hide=false;R();scrollTo(0,0);return}S.lvm=0;R();scrollTo(0,0)}
+var SCP={};addEventListener('scroll',()=>{if(SCK.indexOf('|L|')>0)SCP[SCK]=scrollY},{passive:true});function scrBack(){const y=SCP[SCK]||0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}
+function doBack(){if(window.d2&&d2.open){d2.close();return}if(dlg.open){dlg.close();return}if(FS){fsExit();if(S.ctx&&S.fsl===0){}return}if(S.tab=='songs'&&S.ctx){const id=S.ctx;S.tab='lists';S.lv=id;S.lvm=1;S.ctx=null;R();return}if(S.tab=='songs'){S.hide=false;R();scrBack();return}S.lvm=0;R();scrBack()}
 try{history.replaceState({ep:0},'');history.pushState({ep:1},'');addEventListener('popstate',()=>{if(canBack()){doBack();try{history.pushState({ep:1},'')}catch(e){}}else{try{history.back()}catch(e){}}})}catch(e){}
 /* deep link (4) */
 function hashGo(){const h=location.hash||'';if(h=='#esp'){S.tab='esp';return 1}if(h=='#perfil'){S.tab='perf';return 1}if(h=='#chat'){S.tab='chat';return 1}let m=/^#r=(.+)$/.exec(h);if(m&&S.lists.some(l=>l.id==m[1])){S.tab='lists';S.lv=m[1];S.lvm=1;return 1}m=/^#m=(.+)$/.exec(h);if(m&&S.songs.some(s=>s.id==m[1])){S.tab='songs';S.sel=m[1];S.hide=true;S.ctx=null;return 1}return 0}
