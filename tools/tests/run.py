@@ -391,8 +391,8 @@ with sync_playwright() as p:
      if(s2)s2.tags=had;return a}""")
     ok(r == [True, True, True, True, True], 'correções de dados: conta, aplica só o que está vazio e deixa desfazer', str(r))
     r = pg.evaluate("""async()=>{const l=S.lists.find(x=>x.songIds.length);window.__pb=null;const o=window.claude&&window.claude.use;window.claude=window.claude||{};window.claude.use=async k=>k=='downloads'?{save:async a=>{window.__pb=new Uint8Array(a.data)}}:(o?o.call(window.claude,k):{});
-     await pdfL(l.id);const b=window.__pb;if(o)window.claude.use=o;return b?[String.fromCharCode(...b.slice(0,5)),b.length>5000,(new TextDecoder('latin1').decode(b).match(/\\/Type\\s*\\/Page[^s]/g)||[]).length>=2]:null}""")
-    ok(r == ['%PDF-', True, True], 'PDF do repertório: gera um arquivo válido com capa e uma página por música', str(r))
+     await pdfL(l.id);const b=window.__pb;if(o)window.claude.use=o;return b?[String.fromCharCode(...b.slice(0,5)),b.length>5000,(new TextDecoder('latin1').decode(b).match(/\\/Type\\s*\\/Page[^s]/g)||[]).length>=2,/Mapa vocal n/.test(new TextDecoder('latin1').decode(b))&&!/\\((INTRO|VERSO|REFR)/.test(new TextDecoder('latin1').decode(b))]:null}""")
+    ok(r == ['%PDF-', True, True, True], 'PDF do repertório: gera um arquivo válido com capa e uma página por música, sem cifra', str(r))
     r = pg.evaluate("""()=>{const a=[];S.band=false;const v=verN();a.push(v.fix.length==4&&v.info.length==4);const l=S.lists.find(x=>x.songIds.length>1);l.cant=l.cant||{};l.cant['__fantasma']='X';a.push(verN().fix[3][1]>=1);verD();a.push(/Verificar dados/.test(dlg.innerHTML)&&/Corrigir tudo/.test(dlg.innerHTML));verGo();a.push(!('__fantasma' in l.cant));a.push(verN().fix[3][1]==0);dlg.close();d2.close&&d2.close();return a}""")
     ok(r == [True]*5, 'Verificar dados: lista pendências e corrige tudo com um toque', str(r))
     # 5a2) gestos: segurar numa música abre o menu; mexer o dedo cancela

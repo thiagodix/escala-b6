@@ -2002,7 +2002,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='08/12/2026 · 442';
+const VER='08/12/2026 · 444';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -2049,8 +2049,8 @@ async function pdfL(id){const l=S.lists.find(x=>x.id==id);if(!l)return;if(!windo
    for(;fs>=5;fs-=.5){rows=lay(fs);if(ht(rows,fs)<=HH)break}
    let xx=M;[['u','Uníssono'],['a','Aberto'],['f','Solo feminino'],['m','Solo masculino'],['s','Solo']].forEach(c=>{const c3=CL[c[0]];fc(c3);d.circle(xx+1.1,y+.2,1.1,'F');tx(c[1],xx+3.5,y+1.1,7.5,'normal',GR);d.setFontSize(7.5);xx+=d.getTextWidth(asc2(c[1]))+9});
    y=top;d.setFontSize(fs);rows.forEach(r=>{const q=r.g?fs*.3:fs*.45+(r.h?fs*.12:0);if(y+q>BOT){d.addPage();y=M+4}if(r.g){y+=q;return}d.setFont('helvetica',r.h?'bold':'normal');const c3=CL[r.v]||IN;d.setFontSize(fs);d.setTextColor(c3[0],c3[1],c3[2]);d.text(r.r,M,y+(r.h?fs*.12:0));y+=q})}
-  else if(s.parts.length)s.parts.forEach(q=>{need(16);cap(q.type+(q.rep?'  ·  '+q.rep:''),M,y,AC);y+=5;if(q.lyric)wrap(q.lyric,W-2*M-4,8.5,'italic').forEach(z=>{tx(z,M+4,y,8.5,'italic',GR);y+=3.8});if(q.chords)(q.chords.replace(/_/g,' ')).split('\n').forEach(z=>{d.setFont('courier','bold');d.setFontSize(10);tc(IN);d.text(asc2(z),M+4,y);y+=4.4});if(q.note)wrap(q.note,W-2*M-4,8).forEach(z=>{tx(z,M+4,y,8,'normal',GR);y+=3.6});y+=3.5})
-  else if(s.cifra)s.cifra.split('\n').forEach(x=>{need(5);d.setFont('courier','normal');d.setFontSize(9);tc(IN);d.text(asc2(x||' '),M,y);y+=3.9})});
+  /* o PDF do repertório nunca traz cifra: sem mapa vocal, só o aviso */
+  else{fc(BG);d.roundedRect(M,y,W-2*M,22,4,4,'F');tx('Mapa vocal não cadastrado',W/2,y+13,11,'bold',GR,{align:'center'});y+=28}});
  /* rodapé em todas as páginas */
  const n=d.getNumberOfPages();for(let p=1;p<=n;p++){d.setPage(p);dc(LN);d.setLineWidth(.15);d.line(M,H-14,W-M,H-14);tx('Fervor'+(l.place?'  ·  '+l.place:'')+(dt?'  ·  '+l.date.split('-').reverse().join('/'):''),M,H-9,8,'normal',GR);tx(p+' / '+n,W-M,H-9,8,'normal',GR,{align:'right'})}
  const fn=([l.place,l.turno,l.date&&l.date.split('-').reverse().join('-')].map(x=>String(x||'').replace(/[\\/:*?"<>|]/g,'').trim()).filter(Boolean).join(' - ')||'Repertório')+'.pdf';
