@@ -2004,7 +2004,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='08/12/2026 · 447';
+const VER='08/12/2026 · 448';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -2039,8 +2039,9 @@ async function pdfL(id){const l=S.lists.find(x=>x.id==id);if(!l)return;if(!windo
  need(30);cap('Repertório',M,y);y+=7;mains.forEach((x,i)=>row(x,i+1));
  if(extras.length||(!hasPP(l)&&!isMus(l))){y+=2;need(40);cap('Momentos especiais',M,y);y+=7;extras.forEach(x=>row(x,0));if(!hasPP(l)&&!isMus(l)){need(12);fc(BG);d.circle(M+4,y+3.5,4,'F');tc(GR);d.setFont('helvetica','bold');d.setFontSize(8);d.text('+',M+4,y+4.5,{align:'center'});cap('Pós-Palavra',M+13,y+2.4,AC);tx('A definir',M+13,y+6.6,10.5,'italic',GR);y+=11}}
  /* uma página por música, com o mapa vocal */
- ss.forEach((s,si)=>{d.addPage();y=M;
-  fc(AC);d.roundedRect(M,y,14,1.6,.8,.8,'F');y+=9;cap('Música '+(si+1)+' de '+ss.length+(oo(l,s.id)&&!/^\d+$/.test(oo(l,s.id))?'  ·  '+oo(l,s.id):''),M,y);y+=10;
+ /* só as músicas principais ganham página: Ceia, Pós-Break e Pós-Palavra ficam só na lista da capa */
+ const pg=mains.map(x=>x.s);pg.forEach((s,si)=>{d.addPage();y=M;
+  fc(AC);d.roundedRect(M,y,14,1.6,.8,.8,'F');y+=9;cap('Música '+(si+1)+' de '+pg.length+(oo(l,s.id)&&!/^\d+$/.test(oo(l,s.id))?'  ·  '+oo(l,s.id):''),M,y);y+=10;
   wrap(s.title,W-2*M,16,'bold').forEach(q=>{tx(q,M,y,16,'bold');y+=6.8});if((s.medleys||[]).length){wrap('+ '+s.medleys.join(' + '),W-2*M,9.5).forEach(q=>{tx(q,M,y,9.5,'normal',GR);y+=4.4})}
   if(s.artist){tx(String(s.artist).split(';').map(a=>a.trim()).filter(Boolean).join(', '),M,y+.4,9.5,'normal',GR);y+=6}
   {let px=M;y+=3;const k=fk(s.key);if(k)px+=pill('Tom '+k,px,y,AC,[255,255,255],8)+3;if(s.bpm)px+=pill(s.bpm+' BPM',px,y,BG,IN,8)+3;const cq=((l.cant||{})[s.id]||'').trim();if(cq)tx('Quem canta: '+cq,px+1,y,8.5,'normal',GR);y+=8}
