@@ -1267,7 +1267,7 @@ function wtlEnsure(el){const f=el.firstElementChild;if(!f||!f.classList||!f.clas
 dlg.addEventListener('close',()=>{if(dlg.open)return;CFB=0;dlg.classList.remove('hasback')});
 d2.addEventListener('close',()=>{delete d2.dataset.k});
 [d2].forEach(el=>el.addEventListener('click',e=>{if(e.target!==el)return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dClose(el)}));
-function say(t){d2.dataset.k='alert';d2.innerHTML=`<p>${esc(t)}</p><div class="ac"><button class="pri" onclick="d2.close()">OK</button></div>`;d2.showModal()}
+function say(t){d2.dataset.k='alert';d2.innerHTML=`<p>${esc(t)}</p><div class="ac"><button class="pri" onclick="d2.close()">Entendi</button></div>`;d2.showModal()}
 function ask(t,fn,lab){d2.dataset.k='alert';d2.innerHTML=`<p style="white-space:pre-line">${esc(t)}</p><div class="ac"><button class="pri dng" id="y2">${lab||'Confirmar'}</button><button onclick="d2.close()">Cancelar</button></div>`;d2.showModal();$('#y2').onclick=()=>{d2.close();fn()}}
 
 function linkInit(){if(S.mig.lnk)return;let n=0,m=0;
@@ -2036,7 +2036,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='08/12/2026 · 453';
+const VER='08/12/2026 · 454';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3317,3 +3317,46 @@ async function semOn(){await pushOn();await pushLink();R()}
 async function semSet(on){try{const s=await semSub();if(!s)return;await rpcB('aviso_semana_set',{ep:s.endpoint,p_on:!!on})}catch(e){say('Não consegui salvar.')}}
 {const _p=cfgPush;cfgPush=async function(){await _p.apply(this,arguments);try{const e=document.getElementById('cfpush');if(!e||document.getElementById('cfsem')||!/Ativados/.test(e.textContent))return;const s=await semSub();let on=true;if(s){try{const r=await fetch(SBR+'aviso_semana_get',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({ep:s.endpoint})});if(r.ok)on=(await r.json())!==false}catch(x){}}
  e.insertAdjacentHTML('afterend',`<label class="cfr" id="cfsem" data-s="programação da semana ensaio culto segunda aviso">${CFI('#0A84FF','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')}<span class="cfx"><b>Programação da semana</b><small>Toda segunda: ensaio e culto, com horário e local</small></span><input type="checkbox" class="swt"${on?' checked':''} onchange="semSet(this.checked)"></label>`)}catch(x){}}}
+/* 45 · Jeito Apple: tokens de design, transições entre telas, toque com vibração leve, fechar janela arrastando para baixo, pendências no Hoje da liderança, enviar sugestão */
+(()=>{try{const st=document.createElement('style');st.textContent=`
+:root{--f-xl:1.75rem;--f-l:1.25rem;--f-m:1rem;--f-s:.875rem;--f-xs:.75rem;--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--r1:10px;--r2:14px;--r3:20px;--ac:#0A84FF;--dng:#FF453A;--ok:#30D158;--ease:cubic-bezier(.2,.8,.2,1)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.01em}
+button,a,summary{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.97);transition:transform .08s var(--ease)}
+#m.fvin{animation:fvIn .24s var(--ease)}
+@keyframes fvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+dialog .fvgrab{display:none}
+@media (max-width:700px){dialog .fvgrab{display:block;position:sticky;top:0;z-index:5;height:22px;margin:0 -14px;touch-action:none;cursor:grab}dialog .fvgrab::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#636366;margin:8px auto 0}}
+.fvpd{display:flex;align-items:center;gap:var(--sp3);width:100%;text-align:left;padding:var(--sp3) var(--sp4);border-radius:var(--r2);background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.3);color:inherit;margin:0 0 var(--sp4);min-height:48px}
+.fvpd b{font-size:var(--f-m)}.fvpd small{display:block;color:#A6A6AD;font-size:var(--f-xs)}.fvpd i{margin-left:auto;font-style:normal;color:#A6A6AD}
+.fvsg{margin:var(--sp5) 0 var(--sp4);text-align:center}
+@media (max-width:520px){.hjbar button{flex:1 1 40%;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){#m.fvin,dialog[open]{animation:none}button:active:not(:disabled){transform:none}}
+`;document.head.appendChild(st)}catch(e){}})();
+
+/* transição suave só quando muda de tela (não a cada redesenho) */
+(()=>{let lt='';const _R=R;R=function(){const r=_R.apply(this,arguments);try{const k=S.tab+'|'+(S.lv||'')+'|'+(S.sel||'');if(lt&&k!==lt){const m=document.getElementById('m');if(m){m.classList.remove('fvin');void m.offsetWidth;m.classList.add('fvin')}}lt=k}catch(e){}return r}})();
+
+/* vibração leve nas ações principais (só no celular que suporta) */
+function fvHap(n){try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(n||8)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.pri,.vbr[class*="v-"]');if(b&&!b.disabled)fvHap(8)},true);
+
+/* fechar janela arrastando a alça para baixo (celular) */
+function fvClose(d){const b=[...d.querySelectorAll('button')].find(x=>/^(Cancelar|Fechar)$/.test((x.textContent||'').trim())&&x.offsetParent!==null);if(b)b.click();else d.close()}
+function fvGrab(d){if(!d||!d.open||d.querySelector(':scope>.fvgrab'))return;const g=document.createElement('div');g.className='fvgrab';g.setAttribute('aria-hidden','true');d.insertBefore(g,d.firstChild);let y0=null,dy=0;
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);d.style.transition='none'});
+ g.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);d.style.transform='translateY('+dy+'px)'});
+ const end=()=>{if(y0==null)return;y0=null;d.style.transition='transform .2s var(--ease)';d.style.transform='';if(dy>90)fvClose(d)};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)}
+(()=>{const mo=new MutationObserver(()=>document.querySelectorAll('dialog[open]').forEach(fvGrab));const go=()=>document.querySelectorAll('dialog').forEach(d=>mo.observe(d,{childList:true,attributes:true,attributeFilter:['open']}));document.readyState=='loading'?document.addEventListener('DOMContentLoaded',go):go()})();
+
+/* Hoje da liderança: pendências logo no topo */
+function fvPend(){if(S.band)return'';const T=td(),F=S.lists.filter(l=>l.date&&l.date>=T&&l.date<=qkAdd7(T,14)),ids=new Set();F.forEach(l=>l.songIds.forEach(i=>ids.add(i)));const ss=[...ids].map(i=>S.songs.find(x=>x.id==i)).filter(Boolean),sv=ss.filter(s=>!(s.vmap||[]).length).length,sa=F.filter(l=>l.songIds.length&&(l.apv||{}).st!='ok').length,n=sv+sa;if(!n)return'';
+ const t=[sv?sv+' música'+(sv>1?'s':'')+' sem mapa vocal':'',sa?sa+' culto'+(sa>1?'s':'')+' sem aprovação':''].filter(Boolean).join(' · ');
+ return`<button type="button" class="fvpd" onclick="pendD()"><span><b>${n} pendência${n>1?'s':''} nos próximos 14 dias</b><small>${esc(t)}</small></span><i>›</i></button>`}
+(()=>{const _h=vHoje;vHoje=function(){const h=_h.apply(this,arguments);try{const p=fvPend();if(p)return h.replace('<h1 class="hjh">',p+'<h1 class="hjh">')}catch(e){}return h}})();
+
+/* enviar sugestão (vai para o registro do administrador) */
+function sugD(){d2.dataset.k='sug';d2.innerHTML=`<h2>Enviar sugestão</h2><p class="mut">O que poderia ser mais simples ou o que faltou? Sua mensagem vai direto para quem cuida do Fervor.</p><textarea id="sgt" rows="5" style="width:100%" placeholder="Escreva aqui"></textarea><div class="ac"><button type="button" onclick="d2.close()">Cancelar</button><button type="button" class="pri" onclick="sugE()">Enviar</button></div>`;d2.showModal();setTimeout(()=>{const e=$('#sgt');if(e)e.focus()},50)}
+function sugE(){const v=($('#sgt')||{}).value||'';if(!v.trim())return toast('Escreva a sugestão antes de enviar');if(!navigator.onLine)return toast('Sem internet. Tente de novo quando conectar.');try{fetch(SBR+'log_erro',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p:{msg:'SUGESTÃO ('+(ME||'anônimo')+'): '+v.trim().slice(0,280),stack:'',origem:'sugestao',versao:VER,tela:S.tab,url:location.pathname,ua:navigator.userAgent.slice(0,160),online:true}})}).catch(()=>{})}catch(e){}d2.close();fvHap(12);toast('Obrigado! Sugestão enviada.')}
+(()=>{const _p=vPerf;vPerf=function(){const h=_p.apply(this,arguments);return h+`<div class="fvsg"><button type="button" onclick="sugD()">Enviar sugestão</button></div>`}})();

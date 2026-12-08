@@ -145,7 +145,7 @@ function wtlEnsure(el){const f=el.firstElementChild;if(!f||!f.classList||!f.clas
 dlg.addEventListener('close',()=>{if(dlg.open)return;CFB=0;dlg.classList.remove('hasback')});
 d2.addEventListener('close',()=>{delete d2.dataset.k});
 [d2].forEach(el=>el.addEventListener('click',e=>{if(e.target!==el)return;const r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dClose(el)}));
-function say(t){d2.dataset.k='alert';d2.innerHTML=`<p>${esc(t)}</p><div class="ac"><button class="pri" onclick="d2.close()">OK</button></div>`;d2.showModal()}
+function say(t){d2.dataset.k='alert';d2.innerHTML=`<p>${esc(t)}</p><div class="ac"><button class="pri" onclick="d2.close()">Entendi</button></div>`;d2.showModal()}
 function ask(t,fn,lab){d2.dataset.k='alert';d2.innerHTML=`<p style="white-space:pre-line">${esc(t)}</p><div class="ac"><button class="pri dng" id="y2">${lab||'Confirmar'}</button><button onclick="d2.close()">Cancelar</button></div>`;d2.showModal();$('#y2').onclick=()=>{d2.close();fn()}}
 
 function linkInit(){if(S.mig.lnk)return;let n=0,m=0;
