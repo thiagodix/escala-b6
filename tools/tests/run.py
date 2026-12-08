@@ -369,6 +369,13 @@ with sync_playwright() as p:
     ok(r == [True, True, True, True], 'correção de grafia dos mapas vocais (con8go → contigo)', str(r))
     r = pg.evaluate("""()=>{const s=S.songs.find(x=>(x.vmap||[]).length)||S.songs[0];s.vmap.push({t:'Minha gra@dão e con8go',h:0,v:''});R();const t=s.vmap[s.vmap.length-1].t;s.vmap.pop();return t}""")
     ok(r == 'Minha gratidão e contigo', 'grafia dos mapas corrigida automaticamente ao abrir', str(r))
+    r = pg.evaluate("""()=>{const a=[];editSong();D.title='T';D.key='G';D.vmap=[{t:'Verso 1',h:1,v:''},{t:'linha a',h:0,v:''},{t:'linha b',h:0,v:''},{t:'linha c',h:0,v:''}];DT='vocal';sfR();
+     const cl=i=>document.querySelector('#vedit [data-i="'+i+'"]');cl(0).click();a.push(VSEL.size==3);vApply('u');a.push(D.vmap.slice(1).every(x=>x.v=='u')&&VSEL.size==0);
+     vUndo();a.push(D.vmap.slice(1).every(x=>!x.v));vRedo();a.push(D.vmap[1].v=='u');
+     cl(3).click();vMove(-1);a.push(D.vmap[2].t=='linha c'&&D.vmap[3].t=='linha b');vDel();a.push(D.vmap.length==3);
+     vUndo();vUndo();vUndo();vSelNo();a.push(VSEL.size==3);vAdd();const inp=document.querySelector('#vedit .vin');a.push(!!inp);inp.value='nova';inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));a.push(D.vmap.some(x=>x.t=='nova'));
+     const e=document.querySelector('#vtx');a.push(!!e);dlg.close();D0='';return a}""")
+    ok(r == [True]*len(r) and len(r) >= 10, 'mapa vocal: selecionar, pintar, mover, apagar, desfazer, refazer e editar texto', str(r))
     r = pg.evaluate("""async()=>{const a=[];const l=S.lists.find(x=>x.songIds.length)||S.lists[0];const was=l.apv;S.band=false;ME='Teste';await apvSend(l.id);dlg.close&&0;d2.close&&d2.close();apvSet(l.id,'ok');apvD();const h=l.apv.h.map(x=>x.e).join();const txt=dlg.textContent;a.push(h=='env,ok',/Histórico de aprovações/.test(txt),/Aprovado/.test(txt),/Teste/.test(txt));dlg.close();l.apv=was;if(!was)delete l.apv;return a}""")
     ok(r == [True, True, True, True], 'histórico de aprovações da liderança registra envio e resposta', str(r))
     r = pg.evaluate("""()=>{const a=[];a.push(/skl/.test(skl()));const s0=S.songs[0];S.band=false;spotD();$('#spq').value=s0.title.split(' ')[0];spR();a.push(/class="it"/.test($('#spr').innerHTML));$('#spq').value='zzzxqq';spR();a.push(/Nada encontrado/.test($('#spr').innerHTML));dlg.close();
