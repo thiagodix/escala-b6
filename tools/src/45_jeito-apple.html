@@ -4,6 +4,7 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3{letter-spacing:-.01em}
 button,a,summary{-webkit-tap-highlight-color:transparent}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 button:active:not(:disabled){transform:scale(.97);transition:transform .08s var(--ease)}
 #m.fvin{animation:fvIn .24s var(--ease)}
 @keyframes fvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -22,6 +23,8 @@ dialog .fvgrab{display:none}
 @media (prefers-reduced-motion:reduce){#m.fvin,dialog[open]{animation:none}button:active:not(:disabled){transform:none}}
 `;document.head.appendChild(st)}catch(e){}})();
 
+/* sem zoom de pinça (iPhone ignora o bloqueio da página; isto segura o gesto) */
+['gesturestart','gesturechange'].forEach(k=>document.addEventListener(k,e=>e.preventDefault(),{passive:false}));
 /* transição suave só quando muda de tela (não a cada redesenho) */
 (()=>{let lt='';const _R=R;R=function(){const r=_R.apply(this,arguments);try{const k=S.tab+'|'+(S.lv||'')+'|'+(S.sel||'');if(lt&&k!==lt){const m=document.getElementById('m');if(m){m.classList.remove('fvin');void m.offsetWidth;m.classList.add('fvin')}}lt=k}catch(e){}return r}})();
 
@@ -41,7 +44,7 @@ function fvGrab(d){if(!d||!d.open||d.querySelector(':scope>.fvgrab'))return;cons
 function fvPend(){if(S.band)return'';const T=td(),F=S.lists.filter(l=>l.date&&l.date>=T&&l.date<=qkAdd7(T,14)),ids=new Set();F.forEach(l=>l.songIds.forEach(i=>ids.add(i)));const ss=[...ids].map(i=>S.songs.find(x=>x.id==i)).filter(Boolean),sv=ss.filter(s=>!(s.vmap||[]).length).length,sa=F.filter(l=>l.songIds.length&&(l.apv||{}).st!='ok').length,n=sv+sa;if(!n)return'';
  const t=[sv?sv+' música'+(sv>1?'s':'')+' sem mapa vocal':'',sa?sa+' culto'+(sa>1?'s':'')+' sem aprovação':''].filter(Boolean).join(' · ');
  return`<button type="button" class="fvpd" onclick="pendD()"><span><b>${n} pendência${n>1?'s':''} nos próximos 14 dias</b><small>${esc(t)}</small></span><i>›</i></button>`}
-(()=>{const _h=vHoje;vHoje=function(){const h=_h.apply(this,arguments);try{const p=fvPend();if(p)return h.replace('<h1 class="hjh">',p+'<h1 class="hjh">')}catch(e){}return h}})();
+(()=>{const _h=vHoje;vHoje=function(){const h=_h.apply(this,arguments);try{void fvPend}catch(e){}return h}})();
 
 /* enviar sugestão (vai para o registro do administrador) */
 function sugD(){d2.dataset.k='sug';d2.innerHTML=`<h2>Enviar sugestão</h2><p class="mut">O que poderia ser mais simples ou o que faltou? Sua mensagem vai direto para quem cuida do Fervor.</p><textarea id="sgt" rows="5" style="width:100%" placeholder="Escreva aqui"></textarea><div class="ac"><button type="button" onclick="d2.close()">Cancelar</button><button type="button" class="pri" onclick="sugE()">Enviar</button></div>`;d2.showModal();setTimeout(()=>{const e=$('#sgt');if(e)e.focus()},50)}
