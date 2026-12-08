@@ -12,7 +12,11 @@ const cl=o=>JSON.parse(JSON.stringify(o));
 let S={ql:'',mig:{},songs:[],lists:[],tab:'lists',sel:null,lv:null,ctx:null,q:'',z:1};
 function load(){load0();S.songs.forEach(splitT);save()}
 function load0(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);if(!d.dd){S.songs=S.songs.filter(s=>!MG[s.id]);S.lists.forEach(l=>l.songIds=[...new Set(l.songIds.map(x=>MG[x]||x))]);save()}return}}catch(e){}S.songs=SEED;S.lists=typeof LISTS0!='undefined'?LISTS0:[];S.fresh=1;save()}
-function save(){if(S.band)return;uShow();try{lsTrack()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}push();pubQ()}
+function save(){if(S.band)return;uShow();try{lsTrack()}catch(e){}lsQ();push();pubQ()}
+let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}}
+/* grava no aparelho logo depois do toque (não trava a tela); ao sair ou esconder o app, grava na hora */
+function lsQ(){if(LSQ)return;LSQ=setTimeout(lsFlush,350)}
+['pagehide','visibilitychange','beforeunload'].forEach(e=>addEventListener(e,()=>{if(e!='visibilitychange'||document.visibilityState=='hidden')lsFlush()}));
 /* teoria */
 const LT='CDEFGAB',NAT=[0,2,4,5,7,9,11],SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const ROOTS=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];

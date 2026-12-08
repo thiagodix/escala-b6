@@ -578,6 +578,11 @@ with sync_playwright() as p:
      ltG('ev');ltS(1);a.push(LTB=='ev');const sy=dlg.querySelector('.ltb .tb[data-lt="ev"]');Object.assign(P,{name:'Culto',date:'2099-05-05',place:'Mauá',turno:'Noite'});ltS(1);a.push(LTB=='eq'&&!document.querySelector('#lvt').hidden&&/Passo 2 de 7/.test(document.querySelector('#lsh').textContent)&&document.querySelector('.ltb .tb[data-lt="ev"]').classList.contains('ok'));ltG('pa');a.push(document.querySelector('#lnx').hidden===false);ltS(1);a.push(LTB=='rs'&&document.querySelector('#lnx').hidden&&/Resumo antes de salvar/.test(document.querySelector('#rsw').textContent));
      ltG('ev');a.push(document.querySelector('#lvt').hidden);dlg.close();return a}""")
     ok(r == [True]*6, 'culto em passos: Próxima/Voltar percorre as etapas até o Resumo', str(r))
+    r = pg.evaluate("""async()=>{const a=[];S.band=false;const s=S.songs[0];editSong(null,1);D.title=s.title;sfR();dupChk(s.title);a.push(/Já existe/.test(document.querySelector('#dupw').textContent));
+     D.title='';D.key='';ssong();await new Promise(z=>setTimeout(z,120));a.push(!!document.querySelector('.etit.bad'));
+     D.cifra='[G]\\nAmor sem fim';D.vmap=[{t:'a',h:0,v:''}];sfR();a.push(/Mapa vocal ✓/.test(document.querySelector('.etabs').textContent));
+     dlg.close();D0='';editList(null);P.songIds=[S.songs[0].id];LTB='mu';lfR();slR();a.push(!!document.querySelector('#sl details.slx'));dlg.close();P0='';const tt=document.querySelector('#tt');if(tt)tt.classList.remove('on');return a}""")
+    ok(r == [True]*4, 'cadastros: aviso de duplicada, campo marcado sem pop-up, indicadores nas abas e cartões de música recolhidos', str(r))
     r = pg.evaluate("""()=>{const a=[];const mk=(d,t,n)=>({id:'__q'+d,date:d,place:'Mauá',turno:t,name:n,songIds:[],banda:{}});
      const dn=mk('2099-03-01','Noite','Culto de Domingo'),qu=mk('2099-03-05','Noite','Culto de Quinta'),qs=mk('2099-03-05','','Culto');[dn,qu,qs].forEach(tecFill);
      a.push([dn.hCrtv,dn.hBanda,dn.hGain,dn.passHora,dn.passFim].join()=='16:50,17:00,17:00,17:10,17:40');
