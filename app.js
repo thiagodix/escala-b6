@@ -2041,7 +2041,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='09/12/2026 · 460';
+const VER='09/12/2026 · 461';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -2129,7 +2129,12 @@ async function dbInit(){try{if(!window.claude)return;const u=await claude.use('u
 const syH=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length};
 let SYH={};try{SYH=JSON.parse(localStorage.getItem('rep.syh')||'{}')||{}}catch(e){SYH={}}
 function syhSave(){try{const o={};for(const k in sy)o[k]=syH(sy[k]);SYH=o;localStorage.setItem('rep.syh',JSON.stringify(o))}catch(e){}}
-let SYKEPT=0;
+let SYKEPT=0,SYFAIL=0,SYTRY=0,SYPT=0,SYRT=0;
+/* se o envio falhar (internet, login expirado), tenta de novo sozinho e mostra um aviso fixo até conseguir */
+function syRetry(){clearTimeout(SYRT);const w=[5,15,30,60,120][Math.min(SYTRY,4)]*1000;SYTRY++;SYRT=setTimeout(()=>{if(SYP&&DBX)doPush()},w)}
+function syBan(){try{let b=document.getElementById('syb');const on=!S.band&&SYP&&(SYFAIL||(SYPT&&Date.now()-SYPT>20000));if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='syb';b.setAttribute('role','alert');document.body.appendChild(b)}b.innerHTML=`<span><b>Alterações ainda não salvas na nuvem.</b> Elas estão guardadas neste aparelho. Não feche o app até aparecer “Salvo”.</span><button type="button" onclick="SYTRY=0;doPush()">Tentar agora</button>`}catch(e){}}
+setInterval(syBan,5000);
+addEventListener('online',()=>{if(SYP&&DBX){SYTRY=0;doPush()}});
 function syKeep(arr,R,p){if(S.fresh||!Object.keys(SYH).length)return Object.values(R);const out={...R};(arr||[]).forEach(o=>{if(!o||!o.id)return;const k=p+o.id,lj=JSON.stringify(o),h0=SYH[k];if(h0&&syH(lj)==h0)return;if(!h0&&R[o.id])return;if(h0&&R[o.id]&&sy[k]&&syH(sy[k])!=h0){const m=cfx(k,sy[k],lj);if(m)out[o.id]=m;return}out[o.id]=o;SYKEPT++});return Object.values(out)}
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState=='hidden'&&SYP&&DBX){clearTimeout(syT);doPush()}}catch(e){}});
 async function pull(){if(S.band)return;const q=await DBX.get(),RS={},RL={},RX={};let RP=null;let RM=null;q.docs.forEach(x=>{if(!x.exists)return;try{const j=x.data().j,o=JSON.parse(j);if(x.id[0]=='s')RS[o.id]=o;else if(x.id[0]=='l')RL[o.id]=o;else if(x.id=='f_mig')RM=o;else if(x.id.startsWith('x_'))RX[x.id]=o;else if(x.id=='f_pal')RP=o;else if(x.id=='f_esp')S.esp=espMerge(S.esp,o);sy[x.id]=j}catch(e){console.warn('Escala B6: documento remoto ignorado por estar corrompido: '+x.id,e)}});
@@ -2138,7 +2143,7 @@ async function pull(){if(S.band)return;const q=await DBX.get(),RS={},RL={},RX={}
   if(f||S.fresh){SYKEPT=0;S.songs=syKeep(S.songs,RS,'s_');S.lists=syKeep(S.lists,RL,'l_');if(SYKEPT)setTimeout(()=>toast(SYKEPT==1?'1 alteração deste aparelho que ainda não tinha subido foi enviada agora.':SYKEPT+' alterações deste aparelho que ainda não tinham subido foram enviadas agora.'),800);S.mig=RM||{};S.trash=Object.values(RX)}else{S.songs=Object.values({...m(S.songs),...RS});S.lists=Object.values({...m(S.lists),...RL});S.mig={...S.mig,...(RM||{})};const tm={};(S.trash||[]).forEach(t=>tm[t.key]=t);Object.values(RX).forEach(t=>tm[t.key]=t);S.trash=Object.values(tm)}
   {S.songs=S.songs.filter(s=>!DQ.has('s_'+s.id));S.lists=S.lists.filter(l=>!DQ.has('l_'+l.id));const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;setTimeout(()=>{try{if(lDedup())R()}catch(e){}},0)}S.fresh=0;window.__FVOK=1;if(RP){if(Array.isArray(RP))S.pals=palClean(RP);else{S.pals=palClean(RP.custom);S.palImg=palImgClean(RP.img)}}trashPurge();S.songs.forEach(splitT);runMig();lsInit();if(!S.songs.some(s=>s.id==S.sel))S.sel=null;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}R()}
  await doPush();if(!window.__SYNCOK){window.__SYNCOK=1;pubQ()}}
-function push(){if(!DBX)return;SYP=1;clearTimeout(syT);setSt('sincronizando…');syT=setTimeout(doPush,1200)}
+function push(){if(!DBX)return;if(!SYP)SYPT=Date.now();SYP=1;clearTimeout(syT);setSt('sincronizando…');syT=setTimeout(doPush,1200)}
 /* segurança: exclusões só quando pedidas pelo usuário; conflito entre aparelhos não apaga a edição de ninguém */
 const ja=v=>esc(JSON.stringify(String(v??''))),inkC=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#ffd24a',BADK=new Set(['__proto__','constructor','prototype']),sx=v=>v==null?v:String(v).replace(/[<>"'`&\\]/g,'').slice(0,200),dOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'',hOk=v=>/^\d{1,2}:\d{2}$/.test(v||'')?v:'';
 const okId=x=>typeof x=='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x),okId2=x=>typeof x=='string'&&/^[A-Za-z0-9_,-]{1,4000}$/.test(x);
@@ -2184,7 +2189,7 @@ async function doPush(){if(S.band||S.bandPrev||!DBX)return;try{const c={};S.song
  for(const k of [...DQ])if(!(k in sy)&&!(k in c))DQ.delete(k);dqSave();
  if(sk){console.warn('Escala B6: '+sk+' exclusão(ões) não pedidas foram ignoradas');cntAdd('rep.skip',sk)}if(cf.length)cntAdd('rep.cf',cf.length);
  if(cf.length){try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig}))}catch(e){}R();toast((cf.length==1?'“'+cf[0]+'” foi alterada':cf.length+' itens foram alterados')+' em outro aparelho. Ficou a versão mais nova; a sua está no histórico.')}
- try{localStorage.setItem('rep.sync','1');localStorage.setItem('rep.lsy',String(Date.now()))}catch(e){}syhSave();SYP=0;setSt('☁ sincronizado')}catch(e){setSt('⚠ sem sincronia')}}
+ try{localStorage.setItem('rep.sync','1');localStorage.setItem('rep.lsy',String(Date.now()))}catch(e){}syhSave();SYP=0;SYFAIL=0;SYTRY=0;syBan();setSt('☁ sincronizado')}catch(e){SYFAIL=1;setSt('⚠ sem sincronia');syRetry();syBan()}}
 
 var dg=0;
 function goP(i){const e=document.getElementById('p'+i);e&&e.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -3393,3 +3398,4 @@ function fvAll(){if(LTB!='all'||!P||P.ro){const n=$('dialog nav.ltb');if(n&&!(P&
 /* palco: só letra e cifra; ajustes (tom, acordes, visão, tamanho) num botão "Aa" que abre quando precisa */
 (()=>{try{const st=document.createElement('style');st.textContent=`html body.fs details.ctlw>summary{display:inline-flex;align-items:center;gap:8px;width:auto;border:0;border-radius:999px;padding:8px 14px;background:#1C1C1E;font-size:var(--f-s);margin:2px 0 8px;list-style:none;cursor:pointer}html body.fs details.ctlw>summary .ctlh{display:none}html body.fs details.ctlw>summary::before{content:'Aa';font-weight:800;margin-right:2px}html body.fs details.ctlw>summary::-webkit-details-marker{display:none}html body.fs details.ctlw[open]>.ctl{background:#161618;border-radius:var(--r2);padding:var(--sp3);margin-bottom:var(--sp3)}@media (orientation:portrait){html body.fs #stz{display:none}}html body.fsmin.fs details.ctlw{display:block}`;document.head.appendChild(st)}catch(e){}})();
 (()=>{try{const st=document.createElement('style');st.textContent='html body .dacw{padding:0 var(--sp4)}';document.head.appendChild(st)}catch(e){}})();
+(()=>{try{const st=document.createElement('style');st.textContent='#syb{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9999;display:flex;gap:10px;align-items:center;background:#3A1D1D;border:1px solid #FF453A;color:#fff;border-radius:14px;padding:10px 12px;font-size:.88rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}#syb span{flex:1}#syb button{min-height:40px;white-space:nowrap}';document.head.appendChild(st)}catch(e){}})();
