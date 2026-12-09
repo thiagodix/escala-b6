@@ -16,3 +16,7 @@ begin
 end $$;
 create trigger team_hist_t before update or delete on public.team for each row execute function public.team_hist_grava();
 -- limpeza semanal (pg_cron): apaga o que tem mais de 120 dias, mas mantém sempre as 10 últimas versões de cada item
+
+-- Segurança: estas funções só devem rodar pelo gatilho e pela rotina semanal (cron), nunca por chamada pública.
+revoke execute on function public.team_hist_grava() from public, anon, authenticated;
+revoke execute on function public.team_hist_limpa() from public, anon, authenticated;

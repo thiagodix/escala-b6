@@ -205,6 +205,20 @@ with sync_playwright() as p:
     pg.goto(B + '/'); pg.wait_for_timeout(1500)
     pg.fill('#fve', 'adm@teste.local'); pg.fill('#fvp', 'senha123'); pg.click('#fvf button[type=submit]'); pg.wait_for_timeout(9000)
     ok(pg.evaluate('!!window.__SYNCOK'), 'admin: login e sincronização')
+    # 3a) proteção contra perda de dados: servidor recusa a gravação -> a edição fica, o aviso aparece, tenta de novo e some ao conseguir
+    r = pg.evaluate("""async()=>{const o=[];await doPush();const s=S.songs[0];const orig=DBX.doc.bind(DBX);
+     DBX.doc=id=>{const d=orig(id);return Object.assign(Object.create(d),{get:()=>d.get(),set:async()=>{throw new Error('400 simulado')},delete:()=>d.delete()})};
+     s.cifra='EDICAO QUE O SERVIDOR RECUSOU';save();await doPush();await new Promise(r=>setTimeout(r,300));
+     o.push(SYFAIL==1&&SYP==1);o.push(!!document.getElementById('syb'));
+     await pull();o.push(S.songs.find(x=>x.id==s.id).cifra=='EDICAO QUE O SERVIDOR RECUSOU');
+     lsFlush();o.push((localStorage.getItem(KEY)||'').includes('EDICAO QUE O SERVIDOR RECUSOU'));
+     DBX.doc=orig;window.__orig=orig;return o}""")
+    ok(r == [True, True, True, True], 'sincronia: se o servidor recusa, a edição é mantida, guardada no aparelho e o aviso aparece', str(r))
+    try: pg.click('#syb button', timeout=3000)
+    except Exception: pass
+    pg.wait_for_timeout(1500)
+    r = pg.evaluate("""async()=>{const s=S.songs[0];const q=await DBX.doc('s_'+s.id).get();return[!document.getElementById('syb'),SYP==0&&SYFAIL==0,JSON.parse(q.data().j).cifra=='EDICAO QUE O SERVIDOR RECUSOU',Object.keys(JSON.parse(localStorage.getItem('rep.syh')||'{}')).length>0]}""")
+    ok(r == [True, True, True, True], 'sincronia: ao voltar o servidor, "Tentar agora" envia a edição e o aviso some', str(r))
     # 3b) publicar culto futuro: a visão da banda recebe as músicas
     r = pg.evaluate("""async()=>{const l=S.lists.filter(x=>x.songIds.length&&x.date).sort((p,q)=>p.date.localeCompare(q.date))[0];l.date='2099-01-01';delete l.pub;const id=l.id;
      save();await pubSync();const d=await claude.use('db');const q=await d.collection('pub').get();const x=q.docs.find(y=>y.id=='l_'+id);const o=JSON.parse(x.data().j);
