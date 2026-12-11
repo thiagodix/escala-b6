@@ -364,6 +364,8 @@ with sync_playwright() as p:
     ok(r == ['vocal', True, 'vocal', 'cifra', 'cifra'], 'modo palco: abre e navega na visão atual (mapa vocal / cifra)', str(r))
     r = pg.evaluate("()=>{const l=S.lists.find(x=>x.songIds.length>1);stage(l.id);stg();const z0=S.z,v=!document.getElementById('stz').hidden;stZ(1);const a=S.z>z0;stZ(-1);fsExit();stg();const h=document.getElementById('stz').hidden;S.tab='lists';S.hide=false;R();return[v,a,h]}")
     ok(r == [True, True, True], 'modo palco: botões A−/A+ mudam o tamanho da letra e somem ao sair', str(r))
+    r = pg.evaluate("()=>{const l=S.lists.find(x=>x.songIds.length>1);stage(l.id);const a=[!!document.querySelector('.stkt'),document.querySelectorAll('.stf>span').length,getComputedStyle(document.querySelector('.stkt')).display!='none'];const k0=document.querySelector('.stkt .tkc b').textContent;fsExit();S.tab='lists';S.hide=false;R();return a}")
+    ok(r == [True, 7, True], 'modo palco: tom e campo harmônico sempre visíveis na linha do título', str(r))
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelectorAll('dialog[open]').forEach(d=>d.close());await w(80);cfgD();const a=[!!$('#cfgRoot .cfp'),!!$('#cfgRoot .cfq'),document.querySelectorAll('#cfgRoot .cfg').length>=3,document.querySelectorAll('#cfgRoot .swt').length>=2];
      cfQ('campo harmonico');a.push([...document.querySelectorAll('#cfgRoot .cfr')].filter(x=>!x.hidden).length);cfQ('zzzz');a.push(!$('#cfno').hidden);cfQ('');
      privD();await w(150);const bk=dlg.querySelector('.dback');a.push(!!bk);if(bk)bk.click();await w(150);a.push(!!$('#cfgRoot'),!dlg.querySelector('.dback'));dlg.close();await w(80);return a}""")
