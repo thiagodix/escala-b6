@@ -2,7 +2,7 @@
 const dupK=s=>nz(s.title)+'|'+(s.medleys||[]).map(nz).join('+');
 const simT=t=>nz(t).replace(/[(\[]([^)\]]*)[)\]]/g,(x,c)=>/^\s*(ao vivo|live|ac[uú]stico|playback|vers[aã]o.*|feat.*|part.*|ft\..*|clipe.*|oficial)\s*$/.test(c)?' ':' '+c+' ').replace(/\b(ao vivo|live|ac[uú]stico|playback|vers[aã]o|feat\.?.*|part\.?.*)$/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 function lev(a,b,lim){if(a==b)return 0;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));mn=Math.min(mn,c[j])}if(mn>lim)return lim+1;p=c}return p[b.length]}
-function dupG(){const A=S.songs,par=A.map((_,i)=>i),f=i=>par[i]==i?i:(par[i]=f(par[i])),u=(a,b)=>{par[f(a)]=f(b)},nd=(a,b)=>(a.nd||[]).includes(b.id)||(b.nd||[]).includes(a.id);
+function dupG(){const A=S.songs.filter(s=>!s.rp),par=A.map((_,i)=>i),f=i=>par[i]==i?i:(par[i]=f(par[i])),u=(a,b)=>{par[f(a)]=f(b)},nd=(a,b)=>(a.nd||[]).includes(b.id)||(b.nd||[]).includes(a.id);
  const T=A.map(s=>simT(s.title)),M=A.map(s=>(s.medleys||[]).map(simT).join('+')),C=A.map(s=>{const m=CCRX.exec(s.cc||'');return m?(m[1]+'/'+m[2]).toLowerCase():''});
  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){if(f(i)==f(j)||nd(A[i],A[j]))continue;const a=T[i],b=T[j];let same=false;
   if(M[i]==M[j]&&a&&b){if(a==b)same=true;else if(a.length>=5&&Math.abs(a.length-b.length)<=2){const lim=a.length>=12?2:1;same=lev(a,b,lim)<=lim}}

@@ -21,7 +21,7 @@ async function impW(){const tx=($('#wtx')||{}).value||'';if(!tx.trim())return sa
  const fx=(k,v)=>{v=(v||'').trim();if(!v)return;const c=cbo(k).find(x=>nz(x)==nz(v));P[k]=c||v};fx('turno',o.turno);fx('place',o.place);fx('name',o.name);fx('pregador',o.preg);
  P.banda=P.banda||{};Object.entries(o.b||{}).forEach(([k,v])=>{v=(v||'').trim();if(v){const c=cbb(k).find(x=>nz(x)==nz(v));P.banda[k]=c||v}});if(o.dm)P.dm=o.dm;
  const put=(names,ks)=>{(names||[]).forEach(n=>{let k=ks.find(k=>!P.banda[k]&&cbb(k).some(x=>nz(x)==nz(n)))||ks.find(k=>!P.banda[k]);if(k){const c=cbb(k).find(x=>nz(x)==nz(n));P.banda[k]=c||n}})};put(o.ld,['vm','vf']);put(o.bk,['so','co','te']);
- const miss=[];let n=0;P.songIds=[];P.keys={};P.cant={};P.ord={};o.songs.forEach(s=>{const x=wMatch(s);if(!x){miss.push(s.title+((s.med||[]).length?' + '+s.med.join(' + '):''));return}if(P.songIds.includes(x.id))return;P.songIds.push(x.id);if(s.key){const p=pk(s.key);if(p.pc!=pk(x.key).pc||p.min!=pk(x.key).min)P.keys[x.id]=p.r+(p.min?'m':'')}if(s.sing)P.cant[x.id]=wSpl(s.sing).join(' + ');P.ord[x.id]=s.ord||String(++n)});
+ const miss=[];let n=0;P.songIds=[];P.keys={};P.cant={};P.ord={};o.songs.forEach(s=>{const x=wMatch(s);if(!x){miss.push(s.title+((s.med||[]).length?' + '+s.med.join(' + '):''));return}const xd=P.songIds.includes(x.id)?rpGet(x.id,P):x;if(!xd)return;P.songIds.push(xd.id);if(s.key){const p=pk(s.key);if(p.pc!=pk(x.key).pc||p.min!=pk(x.key).min)P.keys[xd.id]=p.r+(p.min?'m':'')}if(s.sing)P.cant[xd.id]=wSpl(s.sing).join(' + ');P.ord[xd.id]=s.ord||String(++n)});
  lfR();toast(P.songIds.length+' música(s) importada(s)');if(miss.length)say('Não encontrei no cadastro: '+miss.join('; ')+'. Cadastre essas músicas e adicione na aba Músicas.')}
 
 

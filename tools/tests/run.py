@@ -219,6 +219,18 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     r = pg.evaluate("""async()=>{const s=S.songs[0];const q=await DBX.doc('s_'+s.id).get();return[!document.getElementById('syb'),SYP==0&&SYFAIL==0,JSON.parse(q.data().j).cifra=='EDICAO QUE O SERVIDOR RECUSOU',Object.keys(JSON.parse(localStorage.getItem('rep.syh')||'{}')).length>0]}""")
     ok(r == [True, True, True, True], 'sincronia: ao voltar o servidor, "Tentar agora" envia a edição e o aviso some', str(r))
+    # 3a2) mesma música mais de uma vez no mesmo culto (2ª aparição = cópia ligada à original)
+    r = pg.evaluate("""async()=>{const o=[];try{const l=S.lists.find(x=>x.songIds.length>=2);const sid=l.songIds[0];const orig=S.songs.find(x=>x.id==sid),t0=orig.title,n0=S.songs.length,lb0=LIBS().length;
+     const _pk=pkR,_sl=slR;pkR=()=>{};slR=()=>{};P=cl(l);la(sid);
+     const pc=P.songIds.filter(i=>i!=sid&&(S.songs.find(x=>x.id==i)||{}).rp==sid);
+     o.push(pc.length==1);o.push(S.songs.length==n0+1&&LIBS().length==lb0);
+     const cid=pc[0];la(sid);const pc2=P.songIds.filter(i=>(S.songs.find(x=>x.id==i)||{}).rp==sid);o.push(pc2.length==2&&pc2[0]!=pc2[1]);
+     o.push(!fl().some(s=>s.rp)&&!dupG().some(g=>g.some(s=>s.rp)));
+     orig.title='TITULO NOVO TESTE';save();o.push(S.songs.find(x=>x.id==cid).title==='TITULO NOVO TESTE');
+     editSong(cid);o.push(D.id==sid);try{dlg.close()}catch(e){}
+     l.songIds.push(cid);save();const ids=l.songIds.filter(i=>i==sid||i==cid);o.push(ids.length==2&&new Set(ids).size==2);
+     l.songIds=l.songIds.filter(i=>i!=cid);S.songs=S.songs.filter(x=>!x.rp);orig.title=t0;pkR=_pk;slR=_sl;P=null;save();o.push(S.songs.length==n0)}catch(e){o.push('ERRO '+e.message)}return o}""")
+    ok(r == [True] * 8, 'mesma música duas vezes no culto: cópia ligada, escondida da biblioteca, acompanha a original e edição vai para a original', str(r))
     # 3b) publicar culto futuro: a visão da banda recebe as músicas
     r = pg.evaluate("""async()=>{const l=S.lists.filter(x=>x.songIds.length&&x.date).sort((p,q)=>p.date.localeCompare(q.date))[0];l.date='2099-01-01';delete l.pub;const id=l.id;
      save();await pubSync();const d=await claude.use('db');const q=await d.collection('pub').get();const x=q.docs.find(y=>y.id=='l_'+id);const o=JSON.parse(x.data().j);

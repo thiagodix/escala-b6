@@ -1,0 +1,15 @@
+/* ===== mesma música mais de uma vez no mesmo culto
+   A 2ª aparição é uma cópia ligada à original (rp = id da original): tem posição, tom e cantor próprios no culto,
+   mas o conteúdo (cifra, blocos, mapa vocal, links) é sempre o da original. Fica escondida da biblioteca. */
+function rpSync(){let ch=0;const M={};S.songs.forEach(s=>{if(!s.rp)M[s.id]=s});S.songs.forEach((c,i)=>{if(!c.rp)return;const o=M[c.rp];if(!o)return;const n=cl(o);n.id=c.id;n.rp=o.id;n.hist=[];if(c.ink)n.ink=c.ink;else delete n.ink;if(JSON.stringify(n)!==JSON.stringify(c)){S.songs[i]=n;ch++}});return ch}
+function rpGet(id,l){const o=S.songs.find(s=>s.id==id);if(!o)return null;const b=o.rp?S.songs.find(s=>s.id==o.rp):o;if(!b)return null;const used=new Set(l.songIds);let c=S.songs.find(s=>s.rp==b.id&&!used.has(s.id));if(!c){c=cl(b);c.id=uid();c.rp=b.id;c.hist=[];delete c.ink;S.songs.push(c)}return c}
+{const _s=save;save=function(){try{rpSync()}catch(e){}return _s.apply(this,arguments)}}
+/* seletor do repertório: música que já está no culto entra de novo como 2ª aparição */
+{const _la=la;la=function(id){if(P&&P.songIds.includes(id)){const c=rpGet(id,P);if(!c)return;id=c.id;toast('Esta música já estava no culto: entrou de novo, com posição própria.')}return _la.call(this,id)}}
+/* "Adicionar ao repertório" a partir da música */
+{const _a=lAddS;lAddS=function(lid,sid){const l=S.lists.find(x=>x.id==lid);if(l&&l.songIds.includes(sid)){if(lockG(lid,()=>lAddS(lid,sid)))return;ask('Esta música já está neste culto. Adicionar de novo (por exemplo, no pós-break)?',()=>{const c=rpGet(sid,l);if(!c)return;uSnap('Música repetida no culto');l.songIds.push(c.id);save();try{dlg.close()}catch(e){}R();toast('Adicionada de novo a '+(l.name||'repertório'))},'Adicionar de novo');return}return _a.apply(this,arguments)}}
+/* editar a cópia edita a original */
+{const _e=editSong;editSong=function(id,raw){const s=id&&S.songs.find(x=>x.id==id);if(s&&s.rp&&S.songs.some(x=>x.id==s.rp))id=s.rp;return _e.call(this,id,raw)}}
+/* excluir a original leva as cópias junto */
+{const _d=delSong2;delSong2=function(id){const cp=S.songs.filter(s=>s.rp==id).map(s=>s.id);if(cp.length){dq(cp.map(c=>'s_'+c));S.songs=S.songs.filter(s=>!cp.includes(s.id));S.lists.forEach(l=>{l.songIds=l.songIds.filter(x=>!cp.includes(x))})}return _d.apply(this,arguments)}}
+setTimeout(()=>{try{rpSync()}catch(e){}},0);

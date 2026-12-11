@@ -32,12 +32,12 @@ const PKFS=[['','Todas'],['old','Sem tocar há 2+ meses'],['new','Nunca tocadas'
 function pkFH(){return PKFS.map(([k,t])=>`<button type="button" class="chip${PKF==k?' on':''}" onclick="pkFs('${k}')">${t}</button>`).join('')}
 function pkAgo(d){const n=dAgo(d,td());return n<45?'há '+n+' dias':n<730?'há '+Math.round(n/30.4)+' meses':'há '+(n/365).toFixed(1).replace('.',',')+' anos'}
 function pkFs(k){PKF=k;const b=$('#pkf');if(b)b.innerHTML=pkFH();pkR()}
-function pkR(){const n=nz(P.q).split(' ').filter(Boolean),ST=pkSt(),f=PKF,T=(a,b)=>a.title.localeCompare(b.title,'pt');let A=S.songs.filter(s=>!P.songIds.includes(s.id)&&n.every(w=>hay(s).includes(w)));
+function pkR(){const n=nz(P.q).split(' ').filter(Boolean),ST=pkSt(),f=PKF,T=(a,b)=>a.title.localeCompare(b.title,'pt');let A=S.songs.filter(s=>!s.rp&&n.every(w=>hay(s).includes(w)));
  if(f=='new')A=A.filter(s=>!ST[s.id]);
  if(f=='old'){const x=new Date(td()+'T12:00');x.setDate(x.getDate()-60);const lim=x.toISOString().slice(0,10);A=A.filter(s=>ST[s.id]&&ST[s.id].l<=lim)}
  A.sort(f=='old'?(a,b)=>((ST[a.id]||{}).l||'0000').localeCompare((ST[b.id]||{}).l||'0000')||T(a,b):f=='top'?(a,b)=>((ST[b.id]||{}).n||0)-((ST[a.id]||{}).n||0)||T(a,b):T);
  if(f=='top')A=A.filter(s=>ST[s.id]);
- $('#pk').innerHTML=A.map(s=>{const o=ST[s.id];return`<button class="it" onclick="la('${s.id}')">${esc(s.title)}${md1(s)}<small>Tom ${fk(s.key)} · ${o?'tocada '+o.n+'× · última em '+fd(o.l)+' ('+pkAgo(o.l)+')':'nunca tocada'}</small></button>`}).join('')||'<p class="mut">Nenhuma música com este filtro.</p>'}
+ $('#pk').innerHTML=A.map(s=>{const o=ST[s.id];return`<button class="it" onclick="la('${s.id}')">${esc(s.title)}${md1(s)}<small>${P.songIds.includes(s.id)||S.songs.some(c=>c.rp==s.id&&P.songIds.includes(c.id))?'<b>já neste culto</b> · ':''}Tom ${fk(s.key)} · ${o?'tocada '+o.n+'× · última em '+fd(o.l)+' ('+pkAgo(o.l)+')':'nunca tocada'}</small></button>`}).join('')||'<p class="mut">Nenhuma música com este filtro.</p>'}
 /* Passos: Voltar / Próxima e etapa de Resumo */
 const LTO=['ev','eq','mu','rt','en','pa','rs'];
 const LTH={ev:['Dados do culto','Quando e onde será? Preencha o tipo, a data, o local e o horário.'],eq:['Equipe','Quem vai servir? Escolha as vozes, a banda e quem faz a direção musical.'],mu:['Repertório','Escolha as músicas, o tom e quem canta cada uma.'],rt:['Roteiro','Opcional: defina os momentos do culto e as passagens.'],en:['Ensaio','Quando e onde a banda ensaia. Marque “Sem ensaio” se não houver.'],pa:['Paleta','Opcional: a cor da roupa da equipe neste culto.'],rs:['Resumo','Confira tudo antes de salvar.']};
