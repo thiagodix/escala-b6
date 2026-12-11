@@ -2041,7 +2041,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='10/12/2026 · 462';
+const VER='11/12/2026 · 463';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -2143,7 +2143,7 @@ async function pull(){if(S.band)return;const q=await DBX.get(),RS={},RL={},RX={}
   if(f||S.fresh){SYKEPT=0;S.songs=syKeep(S.songs,RS,'s_');S.lists=syKeep(S.lists,RL,'l_');if(SYKEPT)setTimeout(()=>toast(SYKEPT==1?'1 alteração deste aparelho que ainda não tinha subido foi enviada agora.':SYKEPT+' alterações deste aparelho que ainda não tinham subido foram enviadas agora.'),800);S.mig=RM||{};S.trash=Object.values(RX)}else{S.songs=Object.values({...m(S.songs),...RS});S.lists=Object.values({...m(S.lists),...RL});S.mig={...S.mig,...(RM||{})};const tm={};(S.trash||[]).forEach(t=>tm[t.key]=t);Object.values(RX).forEach(t=>tm[t.key]=t);S.trash=Object.values(tm)}
   {S.songs=S.songs.filter(s=>!DQ.has('s_'+s.id));S.lists=S.lists.filter(l=>!DQ.has('l_'+l.id));const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;setTimeout(()=>{try{if(lDedup())R()}catch(e){}},0)}S.fresh=0;window.__FVOK=1;if(RP){if(Array.isArray(RP))S.pals=palClean(RP);else{S.pals=palClean(RP.custom);S.palImg=palImgClean(RP.img)}}trashPurge();S.songs.forEach(splitT);try{rpSync()}catch(e){}runMig();lsInit();if(!S.songs.some(s=>s.id==S.sel))S.sel=null;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}R()}
  await doPush();if(!window.__SYNCOK){window.__SYNCOK=1;pubQ()}}
-function push(){if(!DBX)return;if(!SYP)SYPT=Date.now();SYP=1;clearTimeout(syT);setSt('sincronizando…');syT=setTimeout(doPush,1200)}
+function push(){if(!DBX)return;if(!SYP)SYPT=Date.now();SYP=1;clearTimeout(syT);setSt('sincronizando…');syT=setTimeout(doPush,250)}
 /* segurança: exclusões só quando pedidas pelo usuário; conflito entre aparelhos não apaga a edição de ninguém */
 const ja=v=>esc(JSON.stringify(String(v??''))),inkC=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#ffd24a',BADK=new Set(['__proto__','constructor','prototype']),sx=v=>v==null?v:String(v).replace(/[<>"'`&\\]/g,'').slice(0,200),dOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'',hOk=v=>/^\d{1,2}:\d{2}$/.test(v||'')?v:'';
 const okId=x=>typeof x=='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(x),okId2=x=>typeof x=='string'&&/^[A-Za-z0-9_,-]{1,4000}$/.test(x);
@@ -3414,3 +3414,36 @@ function rpGet(id,l){const o=S.songs.find(s=>s.id==id);if(!o)return null;const b
 /* excluir a original leva as cópias junto */
 {const _d=delSong2;delSong2=function(id){const cp=S.songs.filter(s=>s.rp==id).map(s=>s.id);if(cp.length){dq(cp.map(c=>'s_'+c));S.songs=S.songs.filter(s=>!cp.includes(s.id));S.lists.forEach(l=>{l.songIds=l.songIds.filter(x=>!cp.includes(x))})}return _d.apply(this,arguments)}}
 setTimeout(()=>{try{rpSync()}catch(e){}},0);
+/* ===== regra de salvamento: o aparelho que altera salva e envia NA HORA; os outros aparelhos recebem NA HORA
+   (envio ~imediato, envio ao sair da tela, e recebimento ao vivo das alterações dos outros aparelhos; nada é apagado por aqui) */
+let SYCH=null,SYCT=0,SYRN=0,SYRD=0,SYRI=0;
+addEventListener('pagehide',()=>{try{if(SYP&&DBX){clearTimeout(syT);doPush()}}catch(e){}});
+function syBusy(){const a=document.activeElement;return !!(document.querySelector('dialog[open]')||document.body.classList.contains('stg')||(a&&(a.tagName=='TEXTAREA'||(a.tagName=='INPUT'&&!/^(checkbox|radio|button|range)$/.test(a.type))||a.isContentEditable)))}
+function syRender(){SYRN=1;if(SYRI)return;SYRI=setInterval(()=>{if(!SYRN){clearInterval(SYRI);SYRI=0;return}if(syBusy())return;SYRN=0;clearInterval(SYRI);SYRI=0;try{R()}catch(e){}},1500)}
+function syRecv(row){try{
+ if(!row||typeof row.id!='string'||typeof row.j!='string')return;
+ const k=row.id,j=row.j,p=k.slice(0,2);if(p!='s_'&&p!='l_')return;if(DQ.has(k)||sy[k]===j)return;
+ let o;try{o=JSON.parse(j)}catch(e){return}
+ if(!o||typeof o!='object'||!okId(o.id)||p+o.id!==k)return;
+ const arr=p=='s_'?S.songs:S.lists,i=arr.findIndex(x=>x.id==o.id),lj=i>=0?JSON.stringify(arr[i]):null;
+ if(lj===j){sy[k]=j;SYH[k]=syH(j);syhSave();return}
+ const unsynced=i>=0&&sy[k]!=null&&lj!==sy[k];let nv=o;
+ if(unsynced){const m=cfx(k,j,lj);if(!m)return;nv=m}
+ if(i>=0)arr[i]=nv;else arr.push(nv);
+ sy[k]=j;
+ const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);try{rpSync()}catch(e){}
+ const cur=(p=='s_'?S.songs:S.lists).find(x=>x.id==o.id)||nv;
+ SYH[k]=syH(JSON.stringify(cur));syhSave();
+ try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}
+ if(unsynced||JSON.stringify(cur)!==j)push();
+ try{if((p=='s_'&&typeof D!='undefined'&&D&&D.id==o.id)||(p=='l_'&&typeof P!='undefined'&&P&&P.id==o.id))toast('“'+(o.title||o.name||'Item')+'” foi alterado em outro aparelho enquanto você editava. Ao salvar, a sua versão substitui; a anterior fica no histórico.')}catch(e){}
+ if(syBusy())syRender();else R()
+}catch(e){console.warn('Escala B6: erro ao receber alteração',e)}}
+function syCatch(f){try{if(!DBX||S.band||S.bandPrev||SYP)return;if(!f&&Date.now()-SYCT<45000)return;if(syBusy()){setTimeout(()=>syCatch(f),3000);return}SYCT=Date.now();pull().catch(()=>{})}catch(e){}}
+function syWatch(){try{if(SYCH||!DBX||S.band||S.bandPrev)return;const c=FVC();if(!c||!c.channel)return;
+ const ch=c.channel('team-sync-'+Math.random().toString(36).slice(2,8));
+ ch.on('postgres_changes',{event:'*',schema:'public',table:'team'},pl=>{if(pl&&pl.new&&pl.eventType!='DELETE')syRecv(pl.new)});
+ ch.subscribe(st=>{if(st=='SUBSCRIBED'){if(SYRD)syCatch(true);SYRD=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){try{c.removeChannel(ch)}catch(e){}if(SYCH===ch)SYCH=null}});
+ SYCH=ch}catch(e){SYCH=null}}
+setInterval(syWatch,8000);setTimeout(syWatch,3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')syCatch()});addEventListener('online',()=>syCatch(true));addEventListener('focus',()=>syCatch());

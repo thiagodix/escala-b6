@@ -219,6 +219,15 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     r = pg.evaluate("""async()=>{const s=S.songs[0];const q=await DBX.doc('s_'+s.id).get();return[!document.getElementById('syb'),SYP==0&&SYFAIL==0,JSON.parse(q.data().j).cifra=='EDICAO QUE O SERVIDOR RECUSOU',Object.keys(JSON.parse(localStorage.getItem('rep.syh')||'{}')).length>0]}""")
     ok(r == [True, True, True, True], 'sincronia: ao voltar o servidor, "Tentar agora" envia a edição e o aviso some', str(r))
+    # 3a1) receber ao vivo: alteração de outro aparelho entra na hora; eco não faz nada; conflito não apaga a edição local; exclusão remota é ignorada
+    r = pg.evaluate("""async()=>{const o=[];try{const s0=S.songs[0],k='s_'+s0.id,t0=s0.title;await doPush();
+     const r1=cl(s0);r1.title='Remoto um';syRecv({id:k,j:JSON.stringify(r1)});o.push(S.songs.find(x=>x.id==s0.id).title==='Remoto um'&&sy[k]===JSON.stringify(r1));
+     const n=S.songs.length;syRecv({id:k,j:sy[k]});o.push(S.songs.length==n);
+     const loc=S.songs.find(x=>x.id==s0.id);loc.title='Local nao enviado';const r2=cl(r1);r2.title='Remoto dois';syRecv({id:k,j:JSON.stringify(r2)});
+     const cur=S.songs.find(x=>x.id==s0.id);o.push(cur.title==='Remoto dois'&&(cur.hist||[]).some(h=>JSON.stringify(h).includes('Local nao enviado'))&&SYP==1);
+     const m=S.songs.length;syRecv({id:'s_naoexiste',j:'{"id":"naoexiste"'});syRecv({id:'x_lixo',j:'{}'});o.push(S.songs.length==m);
+     const r3=cl(cur);r3.title=t0;r3.hist=cur.hist;syRecv({id:k,j:JSON.stringify(r3)});await doPush();o.push(S.songs.find(x=>x.id==s0.id).title===t0)}catch(e){o.push('ERRO '+e.message)}return o}""")
+    ok(r == [True] * 5, 'receber ao vivo: alteração de outro aparelho entra na hora, sem apagar edição local não enviada', str(r))
     # 3a2) mesma música mais de uma vez no mesmo culto (2ª aparição = cópia ligada à original)
     r = pg.evaluate("""async()=>{const o=[];try{const l=S.lists.find(x=>x.songIds.length>=2);const sid=l.songIds[0];const orig=S.songs.find(x=>x.id==sid),t0=orig.title,n0=S.songs.length,lb0=LIBS().length;
      const _pk=pkR,_sl=slR;pkR=()=>{};slR=()=>{};P=cl(l);la(sid);
