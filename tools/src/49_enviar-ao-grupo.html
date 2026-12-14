@@ -16,3 +16,6 @@ async function envPrep(){const l=S.lists.find(x=>x.id==ENV.id);if(!l||ENV.busy)r
  ENV.busy=0;if(!out.length){say('Não consegui gerar os PDFs. Verifique a internet e tente de novo.');envR();return}ENV.files=out;envR()}
 async function envSend(){const F=ENV.files;if(!F||!F.length)return;try{if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F});return}}catch(e){if(e&&e.name=='AbortError')return}
  F.forEach((f,i)=>setTimeout(()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}},i*400));toast('Baixando os PDFs')}
+/* copiar: se o aparelho negar a área de transferência, tenta o jeito antigo e, se não der, avisa (sem erro solto) */
+(()=>{try{const c=navigator.clipboard;if(!c||!c.writeText)return;const w=c.writeText.bind(c),fb=t=>{try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(e);e.select();const r=document.execCommand('copy');e.remove();return r}catch(x){return false}};
+ c.writeText=t=>{let p;try{p=w(t)}catch(e){p=Promise.reject(e)}return p.catch(()=>fb(t)?undefined:(toast('Não consegui copiar. Selecione o texto e copie.'),new Promise(()=>{})))}}catch(e){}})();

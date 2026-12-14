@@ -1050,7 +1050,7 @@ async function ccLk(u,force){u=String(u||'').trim();const m=CCRX.exec(u);if(!m){
 function repCard(){const ls=S.lists.filter(l=>D.id&&l.songIds.includes(D.id)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),T=td();if(PRET)return`<div class="ecard"><div class="ect">Repertório</div><p class="mut" style="margin:0">Ao salvar, esta música entra no repertório que você está editando${PRET.date?' ('+fd(PRET.date)+')':''}.</p></div>`;
  const op=[...S.lists].filter(l=>!(D.id&&l.songIds.includes(D.id))).sort((a,b)=>{const fa=(a.date||'')>=T,fb=(b.date||'')>=T;return fa!=fb?(fa?-1:1):fa?(a.date||'').localeCompare(b.date||''):(b.date||'').localeCompare(a.date||'')});
  return`<div class="ecard"><div class="ect">Repertórios</div>${ls.length?`<p class="mut" style="margin:0 0 6px">Está em ${ls.length} repertório(s); o mais recente: ${fd(ls[0].date)||esc(ls[0].name)}.</p>`:''}<label class="ef">Adicionar a um repertório<select onchange="D._addL=this.value;$('#rcs').textContent=this.value?'Será adicionada ao salvar a música.':''"><option value="">— escolher —</option>${op.map(l=>`<option value="${l.id}"${D._addL==l.id?' selected':''}>${(l.date||'')>=T?'':'(passado) '}${fd(l.date)||'sem data'} · ${esc(lnm(l)||l.name||'')}${l.place?' · '+esc(l.place):''}</option>`).join('')}</select></label><small id="rcs" class="mut">${D._addL?'Será adicionada ao salvar a música.':''}</small></div>`}
-function lfNewSong(){const k=cl(P);dlg.close();editSong(null);PRET=k;DT='info';sfR()}
+function lfNewSong(){const k=cl(P);dlg.close();editSong(null,1);PRET=k;DT='info';sfR()}
 let D0='';const sfDirty=()=>!!(D&&dlg.open&&dlg.querySelector('.etabs')&&D0&&JSON.stringify(D)!=D0);
 /* rascunho automático: guarda o que está sendo editado e oferece de volta se o editor fechar sem salvar */
 var P0='',DRT;
@@ -2041,7 +2041,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='14/12/2026 · 466';
+const VER='14/12/2026 · 469';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3474,3 +3474,6 @@ async function envPrep(){const l=S.lists.find(x=>x.id==ENV.id);if(!l||ENV.busy)r
  ENV.busy=0;if(!out.length){say('Não consegui gerar os PDFs. Verifique a internet e tente de novo.');envR();return}ENV.files=out;envR()}
 async function envSend(){const F=ENV.files;if(!F||!F.length)return;try{if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F});return}}catch(e){if(e&&e.name=='AbortError')return}
  F.forEach((f,i)=>setTimeout(()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}},i*400));toast('Baixando os PDFs')}
+/* copiar: se o aparelho negar a área de transferência, tenta o jeito antigo e, se não der, avisa (sem erro solto) */
+(()=>{try{const c=navigator.clipboard;if(!c||!c.writeText)return;const w=c.writeText.bind(c),fb=t=>{try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(e);e.select();const r=document.execCommand('copy');e.remove();return r}catch(x){return false}};
+ c.writeText=t=>{let p;try{p=w(t)}catch(e){p=Promise.reject(e)}return p.catch(()=>fb(t)?undefined:(toast('Não consegui copiar. Selecione o texto e copie.'),new Promise(()=>{})))}}catch(e){}})();

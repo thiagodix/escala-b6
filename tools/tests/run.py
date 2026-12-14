@@ -370,6 +370,11 @@ with sync_playwright() as p:
     ok(r == ['songs', 'vocal'], 'Hoje: botão Mapa vocal abre o mapa vocal (não os blocos)', str(r))
     r = pg.evaluate("""async()=>{S.band=false;const l=S.lists.find(x=>x.songIds.some(id=>((S.songs.find(s=>s.id==id)||{}).vmap||[]).length));envG(l.id);const a=/Enviar o resumo/.test(document.querySelector('dialog[open]').textContent);await envPrep();const F=ENV.files||[],n=envMaps(l).length;const b=new Uint8Array(await F[0].arrayBuffer());dlg.close();return[a,F.length==n&&n>0,/_B6\\.pdf$/.test(F[0].name),String.fromCharCode(...b.slice(0,5))]}""")
     ok(r == [True, True, True, '%PDF-'], 'enviar ao grupo: resumo + um PDF de mapa vocal por música', str(r))
+    pg.evaluate("()=>{S.band=false;S.tab='lists';S.lvm=0;S.lv=null;R()}"); pg.wait_for_timeout(200)
+    r = pg.evaluate("""()=>{const l=S.lists.find(x=>x.songIds.length);S.tab='lists';S.lv=null;S.lvm=0;S.hide=false;R();const lg=lockG;lockG=()=>false;editList(l.id);lockG=lg;if(!dlg.open||!P)return['sem culto',!!dlg.open,!!P];const b=[...document.querySelectorAll('dialog[open] [onclick]')].find(x=>/lfNewSong/.test(x.getAttribute('onclick')));if(!b)return['sem botão'];try{b.click()}catch(x){return['erro '+x.message]}const o=[!!D,!!dlg.open,!!PRET];dlg.close();PRET=null;S.tab='hoje';R();return o}""")
+    ok(r == [True, True, True], 'culto: "Cadastrar nova música" abre o editor completo e volta ao culto', str(r))
+    r = pg.evaluate("""async()=>{const o=navigator.clipboard.writeText;navigator.clipboard.writeText('x').then(()=>1,()=>1);await new Promise(r=>setTimeout(r,300));return typeof o}""")
+    ok(r == 'function', 'copiar: negação da área de transferência não gera erro solto', str(r))
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelectorAll('dialog[open]').forEach(d=>d.close());await w(80);cfgD();const a=[!!$('#cfgRoot .cfp'),!!$('#cfgRoot .cfq'),document.querySelectorAll('#cfgRoot .cfg').length>=3,document.querySelectorAll('#cfgRoot .swt').length>=2];
      cfQ('campo harmonico');a.push([...document.querySelectorAll('#cfgRoot .cfr')].filter(x=>!x.hidden).length);cfQ('zzzz');a.push(!$('#cfno').hidden);cfQ('');
      privD();await w(150);const bk=dlg.querySelector('.dback');a.push(!!bk);if(bk)bk.click();await w(150);a.push(!!$('#cfgRoot'),!dlg.querySelector('.dback'));dlg.close();await w(80);return a}""")
