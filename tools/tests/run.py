@@ -366,6 +366,8 @@ with sync_playwright() as p:
     ok(r == [True, True, True], 'modo palco: botões A−/A+ mudam o tamanho da letra e somem ao sair', str(r))
     r = pg.evaluate("()=>{const l=S.lists.find(x=>x.songIds.length>1);stage(l.id);const a=[!!document.querySelector('.stkt'),document.querySelectorAll('.stf>span').length,getComputedStyle(document.querySelector('.stkt')).display!='none'];const k0=document.querySelector('.stkt .tkc b').textContent;fsExit();S.tab='lists';S.hide=false;R();return a}")
     ok(r == [True, 7, True], 'modo palco: tom e campo harmônico sempre visíveis na linha do título', str(r))
+    r = pg.evaluate("()=>{const l=S.lists.find(x=>x.songIds.some(id=>((S.songs.find(s=>s.id==id)||{}).vmap||[]).length));S.band=false;S.tab='hoje';const s=S.songs.find(s=>l.songIds.includes(s.id)&&(s.vmap||[]).length);vmGo(s.id,l.id);return[S.tab,S.vw]}")
+    ok(r == ['songs', 'vocal'], 'Hoje: botão Mapa vocal abre o mapa vocal (não os blocos)', str(r))
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelectorAll('dialog[open]').forEach(d=>d.close());await w(80);cfgD();const a=[!!$('#cfgRoot .cfp'),!!$('#cfgRoot .cfq'),document.querySelectorAll('#cfgRoot .cfg').length>=3,document.querySelectorAll('#cfgRoot .swt').length>=2];
      cfQ('campo harmonico');a.push([...document.querySelectorAll('#cfgRoot .cfr')].filter(x=>!x.hidden).length);cfQ('zzzz');a.push(!$('#cfno').hidden);cfQ('');
      privD();await w(150);const bk=dlg.querySelector('.dback');a.push(!!bk);if(bk)bk.click();await w(150);a.push(!!$('#cfgRoot'),!dlg.querySelector('.dback'));dlg.close();await w(80);return a}""")
