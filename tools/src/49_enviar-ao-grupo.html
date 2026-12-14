@@ -1,0 +1,18 @@
+/* 49 · Enviar ao grupo: as duas mensagens que a liderança manda no WhatsApp — (1) resumo do culto, (2) um PDF de mapa vocal por música */
+let ENV={id:'',files:null,busy:0};
+const envFn=s=>String(s.title||'Musica').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim().replace(/ /g,'_')+'_B6.pdf';
+function envG(id){const l=S.lists.find(x=>x.id==id);if(!l)return;ENV={id,files:null,busy:0};envR()}
+function envMaps(l){return l.songIds.map(i=>S.songs.find(x=>x.id==i)).filter(s=>s&&(s.vmap||[]).length&&(()=>{const o=oo(l,s.id);return !o||/^\d+$/.test(o)})())}
+function envR(){const l=S.lists.find(x=>x.id==ENV.id);if(!l)return;const M=envMaps(l),nm=l.songIds.map(i=>S.songs.find(x=>x.id==i)).filter(s=>s).filter(s=>{const o=oo(l,s.id);return !o||/^\d+$/.test(o)}).filter(s=>!(s.vmap||[]).length);
+ dlg.innerHTML=`<h2>Enviar ao grupo</h2><p class="mut" style="margin:0 0 12px">Duas mensagens, como no WhatsApp: primeiro o resumo, depois os mapas vocais. Na folha que abrir, escolha o grupo da banda.</p>
+ <div class="ac" style="flex-direction:column;align-items:stretch"><button class="pri" onclick="envTxt()">1 · Enviar o resumo do culto</button>
+ ${M.length?(ENV.files?`<button class="pri" onclick="envSend()">2 · Enviar ${ENV.files.length} mapa${ENV.files.length>1?'s':''} vocal${ENV.files.length>1?'is':''} (PDF)</button>`:`<button ${ENV.busy?'disabled ':''}onclick="envPrep()">${ENV.busy?'Gerando os PDFs…':'2 · Preparar os '+M.length+' mapas vocais'}</button>`):`<button disabled>2 · Nenhuma música com mapa vocal</button>`}</div>
+ ${nm.length?`<p class="mut" style="font-size:.82rem;margin:10px 0 0">Sem mapa vocal: ${esc(nm.map(s=>s.title).join(', '))}.</p>`:''}
+ <div class="ac"><button onclick="dlg.close()">Fechar</button></div>`;if(!dlg.open)dlg.showModal()}
+async function envTxt(){const l=S.lists.find(x=>x.id==ENV.id);if(!l)return;const t=shTxt(l);try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name=='AbortError')return}
+ window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(t),'_blank','noopener')}
+async function envPrep(){const l=S.lists.find(x=>x.id==ENV.id);if(!l||ENV.busy)return;ENV.busy=1;envR();const out=[];try{if(!window.jspdf){await ljsV('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(()=>{})}
+  for(const s of envMaps(l)){const r=await pdfL(l.id,{only:s.id,ret:1,fn:envFn(s)});if(r)out.push(new File([r.buf],r.fn,{type:'application/pdf'}))}}catch(e){}
+ ENV.busy=0;if(!out.length){say('Não consegui gerar os PDFs. Verifique a internet e tente de novo.');envR();return}ENV.files=out;envR()}
+async function envSend(){const F=ENV.files;if(!F||!F.length)return;try{if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F});return}}catch(e){if(e&&e.name=='AbortError')return}
+ F.forEach((f,i)=>setTimeout(()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}},i*400));toast('Baixando os PDFs')}

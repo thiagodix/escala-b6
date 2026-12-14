@@ -2041,12 +2041,12 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='14/12/2026 · 465';
+const VER='14/12/2026 · 466';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
 const pdfClip=(d,t,w)=>{const L=d.splitTextToSize(t,w);return L.length>1?L[0]+'…':L[0]};
-async function pdfL(id){const l=S.lists.find(x=>x.id==id);if(!l)return;if(!window.jspdf){toast('Preparando PDF…');await ljsV('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(()=>{})}if(!window.jspdf)return say('O gerador de PDF não carregou. Verifique a internet e tente de novo.');
+async function pdfL(id,opt){const l=S.lists.find(x=>x.id==id);if(!l)return;if(!window.jspdf){toast('Preparando PDF…');await ljsV('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(()=>{})}if(!window.jspdf)return say('O gerador de PDF não carregou. Verifique a internet e tente de novo.');
  /* visual estilo Apple: muito espaço, uma cor de destaque, cartões suaves, tipografia em poucos tamanhos */
  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=18,AC=[0,142,150],IN=[28,28,30],GR=[142,142,147],BG=[242,242,247],LN=[220,220,226],BOT=H-16;let y=M;
  const fc=c=>d.setFillColor(c[0],c[1],c[2]),tc=c=>d.setTextColor(c[0],c[1],c[2]),dc=c=>d.setDrawColor(c[0],c[1],c[2]);
@@ -2077,7 +2077,7 @@ async function pdfL(id){const l=S.lists.find(x=>x.id==id);if(!l)return;if(!windo
  if(extras.length||(!hasPP(l)&&!isMus(l))){y+=2;need(40);cap('Momentos especiais',M,y);y+=7;extras.forEach(x=>row(x,0));if(!hasPP(l)&&!isMus(l)){need(12);fc(BG);d.circle(M+4,y+3.5,4,'F');tc(GR);d.setFont('helvetica','bold');d.setFontSize(8);d.text('+',M+4,y+4.5,{align:'center'});cap('Pós-Palavra',M+13,y+2.4,AC);tx('A definir',M+13,y+6.6,10.5,'italic',GR);y+=11}}
  /* uma página por música, com o mapa vocal */
  /* só as músicas principais ganham página: Ceia, Pós-Break e Pós-Palavra ficam só na lista da capa */
- const pg=mains.map(x=>x.s);pg.forEach((s,si)=>{d.addPage();y=M;
+ const cp=d.getNumberOfPages(),pg=mains.map(x=>x.s);pg.forEach((s,si)=>{if(opt&&opt.only&&s.id!=opt.only)return;d.addPage();y=M;
   fc(AC);d.roundedRect(M,y,14,1.6,.8,.8,'F');y+=9;cap('Música '+(si+1)+' de '+pg.length+(oo(l,s.id)&&!/^\d+$/.test(oo(l,s.id))?'  ·  '+oo(l,s.id):''),M,y);y+=10;
   wrap(s.title,W-2*M,16,'bold').forEach(q=>{tx(q,M,y,16,'bold');y+=6.8});if((s.medleys||[]).length){wrap('+ '+s.medleys.join(' + '),W-2*M,9.5).forEach(q=>{tx(q,M,y,9.5,'normal',GR);y+=4.4})}
   if(s.artist){tx(String(s.artist).split(';').map(a=>a.trim()).filter(Boolean).join(', '),M,y+.4,9.5,'normal',GR);y+=6}
@@ -2092,8 +2092,10 @@ async function pdfL(id){const l=S.lists.find(x=>x.id==id);if(!l)return;if(!windo
   /* o PDF do repertório nunca traz cifra: sem mapa vocal, só o aviso */
   else{fc(BG);d.roundedRect(M,y,W-2*M,22,4,4,'F');tx('Mapa vocal não cadastrado',W/2,y+13,11,'bold',GR,{align:'center'});y+=28}});
  /* rodapé em todas as páginas */
+ if(opt&&opt.only)for(let i=cp;i>=1;i--)d.deletePage(i);
  const n=d.getNumberOfPages();for(let p=1;p<=n;p++){d.setPage(p);dc(LN);d.setLineWidth(.15);d.line(M,H-14,W-M,H-14);tx('Fervor'+(l.place?'  ·  '+l.place:'')+(dt?'  ·  '+l.date.split('-').reverse().join('/'):''),M,H-9,8,'normal',GR);tx(p+' / '+n,W-M,H-9,8,'normal',GR,{align:'right'})}
  const fn=([l.place,l.turno,l.date&&l.date.split('-').reverse().join('-')].map(x=>String(x||'').replace(/[\\/:*?"<>|]/g,'').trim()).filter(Boolean).join(' - ')||'Repertório')+'.pdf';
+ if(opt&&opt.ret)return{fn:String(opt.fn||fn),buf:d.output('arraybuffer')};
  try{const dl=await claude.use('downloads');await dl.save({filename:fn,data:d.output('arraybuffer')})}catch(e){try{d.save(fn)}catch(e2){say('Não foi possível gerar o PDF.')}}}
 function hideL(){S.hide=!S.hide;R()}
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){FSN=1;fsApply(true)}else if(FSN){FSN=0;fsApply(false)}});
@@ -2287,7 +2289,7 @@ function maisD(id){const l=S.lists.find(x=>x.id==id);if(!l)return;const it=(oc,i
  const gh=t=>`<div class="cfh">${t}</div>`;
  dlg.innerHTML=`<h2>Compartilhar e exportar</h2>`
   +gh('Compartilhar com a banda')
-  +`<div class="mal">${it(`pubDlg('${id}')`,'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5M18 14.3c1.9.8 3 2.6 3 5.7','Visão da banda'+(l.pub?' ✓':''),l.pub?'Publicado · gerenciar link da banda':'Publicar para a banda acompanhar','mpub')}${S.band?'':it(`shL('${id}')`,'M12 15V4M7.5 8.5 12 4l4.5 4.5M6 12v7h12v-7','Compartilhar texto','Resumo do culto com músicas, tons e links')}</div>`
+  +`<div class="mal">${it(`pubDlg('${id}')`,'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 0 1 0 5M18 14.3c1.9.8 3 2.6 3 5.7','Visão da banda'+(l.pub?' ✓':''),l.pub?'Publicado · gerenciar link da banda':'Publicar para a banda acompanhar','mpub')}${S.band?'':it(`envG('${id}')`,'M12 15V4M7.5 8.5 12 4l4.5 4.5M6 12v7h12v-7','Enviar ao grupo (WhatsApp)','Resumo do culto e os mapas vocais, em PDF separados')}</div>`
   +gh('Exportar PDF')
   +`<div class="mal">${it(`pdfL('${id}')`,'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6','PDF do repertório','Resumo do culto e um mapa vocal por página')}${S.band?'':it(`pdfP('${id}')`,'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5','Lista do palco (1 página)','Ordem do culto, tons, BPM, quem canta e observações')}</div>`
   +(S.band?'':`<details class="dmo"><summary>Mais exportações em PDF</summary><div class="mal" style="margin-top:6px">${it(`pdfB('${id}')`,'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z','PDF dos blocos','Uma página por música, igual ao Modo Palco')}${it(`pkPr('${id}')`,'M4 6h16M4 12h16M4 18h10M18 16v4M16 18h4','Lista para o Prime (DM)','Ordem com tom, BPM, compasso e quem tem VS')}${it(`pkMA('${id}')`,'M4 5h16v10H4zM8 19h8M12 15v4','Pacote mídia e áudio','Ordem, letras para os telões e tons para os afinadores')}</div></details>`)
@@ -3454,3 +3456,21 @@ function stTop(s,f,p){return `<span class="stkt"><span class="seg tks"><button c
 body.fs .stf>span{flex:none;display:flex;flex-direction:column;align-items:center;min-width:38px;padding:1px 6px;border:1px solid #48484A;border-radius:8px;line-height:1.15}body.fs .stf small{font-size:.62rem;color:var(--g)}body.fs .stf b{font-size:1rem;color:#fff}
 body.fs .stkt .tks .ic{min-height:40px;min-width:40px}body.fs .stkt .tkc b{font-size:1.25rem;color:#fff!important}body.fs .stkt .orig{min-height:36px}body.fs .stf>span{min-width:34px;padding:1px 5px}body.fs .stf b{font-size:.95rem}
 @media(max-width:700px){body.fs .ht1{flex:1 1 0!important;min-width:0!important}body.fs .stf{flex:0 0 calc(100vw - 22px);max-width:none;overflow:visible}body.fs .stf>span{flex:1 1 0;min-width:0;padding:1px 2px}body.fs .stf b{font-size:.88rem}}`;document.head.appendChild(st)}catch(e){}})();
+/* 49 · Enviar ao grupo: as duas mensagens que a liderança manda no WhatsApp — (1) resumo do culto, (2) um PDF de mapa vocal por música */
+let ENV={id:'',files:null,busy:0};
+const envFn=s=>String(s.title||'Musica').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim().replace(/ /g,'_')+'_B6.pdf';
+function envG(id){const l=S.lists.find(x=>x.id==id);if(!l)return;ENV={id,files:null,busy:0};envR()}
+function envMaps(l){return l.songIds.map(i=>S.songs.find(x=>x.id==i)).filter(s=>s&&(s.vmap||[]).length&&(()=>{const o=oo(l,s.id);return !o||/^\d+$/.test(o)})())}
+function envR(){const l=S.lists.find(x=>x.id==ENV.id);if(!l)return;const M=envMaps(l),nm=l.songIds.map(i=>S.songs.find(x=>x.id==i)).filter(s=>s).filter(s=>{const o=oo(l,s.id);return !o||/^\d+$/.test(o)}).filter(s=>!(s.vmap||[]).length);
+ dlg.innerHTML=`<h2>Enviar ao grupo</h2><p class="mut" style="margin:0 0 12px">Duas mensagens, como no WhatsApp: primeiro o resumo, depois os mapas vocais. Na folha que abrir, escolha o grupo da banda.</p>
+ <div class="ac" style="flex-direction:column;align-items:stretch"><button class="pri" onclick="envTxt()">1 · Enviar o resumo do culto</button>
+ ${M.length?(ENV.files?`<button class="pri" onclick="envSend()">2 · Enviar ${ENV.files.length} mapa${ENV.files.length>1?'s':''} vocal${ENV.files.length>1?'is':''} (PDF)</button>`:`<button ${ENV.busy?'disabled ':''}onclick="envPrep()">${ENV.busy?'Gerando os PDFs…':'2 · Preparar os '+M.length+' mapas vocais'}</button>`):`<button disabled>2 · Nenhuma música com mapa vocal</button>`}</div>
+ ${nm.length?`<p class="mut" style="font-size:.82rem;margin:10px 0 0">Sem mapa vocal: ${esc(nm.map(s=>s.title).join(', '))}.</p>`:''}
+ <div class="ac"><button onclick="dlg.close()">Fechar</button></div>`;if(!dlg.open)dlg.showModal()}
+async function envTxt(){const l=S.lists.find(x=>x.id==ENV.id);if(!l)return;const t=shTxt(l);try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name=='AbortError')return}
+ window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(t),'_blank','noopener')}
+async function envPrep(){const l=S.lists.find(x=>x.id==ENV.id);if(!l||ENV.busy)return;ENV.busy=1;envR();const out=[];try{if(!window.jspdf){await ljsV('jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(()=>{})}
+  for(const s of envMaps(l)){const r=await pdfL(l.id,{only:s.id,ret:1,fn:envFn(s)});if(r)out.push(new File([r.buf],r.fn,{type:'application/pdf'}))}}catch(e){}
+ ENV.busy=0;if(!out.length){say('Não consegui gerar os PDFs. Verifique a internet e tente de novo.');envR();return}ENV.files=out;envR()}
+async function envSend(){const F=ENV.files;if(!F||!F.length)return;try{if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F});return}}catch(e){if(e&&e.name=='AbortError')return}
+ F.forEach((f,i)=>setTimeout(()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}},i*400));toast('Baixando os PDFs')}
