@@ -13,7 +13,7 @@ let S={ql:'',mig:{},songs:[],lists:[],tab:'lists',sel:null,lv:null,ctx:null,q:''
 function load(){load0();S.songs.forEach(splitT);save()}
 function load0(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);if(!d.dd){S.songs=S.songs.filter(s=>!MG[s.id]);S.lists.forEach(l=>l.songIds=[...new Set(l.songIds.map(x=>MG[x]||x))]);save()}return}}catch(e){}S.songs=SEED;S.lists=typeof LISTS0!='undefined'?LISTS0:[];S.fresh=1;save()}
 function save(){if(S.band)return;uShow();try{lsTrack()}catch(e){}lsQ();push();pubQ()}
-let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}}
+let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){if(!window.__lsW){window.__lsW=1;try{toast('Sem espaço no aparelho para a cópia offline. Seus dados continuam salvos no servidor.');errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}}
 /* grava no aparelho logo depois do toque (não trava a tela); ao sair ou esconder o app, grava na hora */
 function lsQ(){if(LSQ)return;LSQ=setTimeout(lsFlush,350)}
 ['pagehide','visibilitychange','beforeunload'].forEach(e=>addEventListener(e,()=>{if(e!='visibilitychange'||document.visibilityState=='hidden')lsFlush()}));
@@ -2043,7 +2043,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='14/12/2026 · 472';
+const VER='14/12/2026 · 473';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3272,7 +3272,8 @@ let PUBNX='';
  dlg.innerHTML=`<h2>Publicado para a banda</h2><p class="mut" style="margin:0 0 14px">${UI.ck} O time já vê ${n} ${n==1?'música':'músicas'} deste culto.</p><div class="pbn">${ap!='ok'&&typeof apvSend=='function'?`<button type="button" class="pri" onclick="dlg.close();apvSend('${id}')">Enviar para aprovação da liderança</button>`:''}<button type="button" onclick="dlg.close();shL('${id}')">Mandar no WhatsApp da banda</button><button type="button" onclick="pubDlg0('${id}')">Link e opções da visão da banda</button><button type="button" onclick="dlg.close()">Pronto</button></div>`;try{dlg.showModal()}catch(e){}};window.pubDlg0=id=>_d(id)}
 /* ---- painel: primeiro o que pede ação ---- */
 function dashAct(){const T=td(),L=S.lists.filter(l=>l.date&&l.date>=T).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6),it=[],tab=t=>/música|Pós-Palavra|Ceia|canta/i.test(t)?'mu':/ensaio/i.test(t)?'en':/passagem/i.test(t)?'ev':/paleta/i.test(t)?'pa':'eq';
- L.forEach(l=>{if(it.length>=3)return;let p=[];try{p=lPend(l)}catch(e){}if(!p.length)return;const d=new Date(l.date+'T00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');it.push(`<button type="button" class="dact" onclick="editList('${l.id}');ltG('${tab(p[0])}')"><span><b>${esc(d.charAt(0).toUpperCase()+d.slice(1))} · ${esc(l.name||'')}</b><small>Falta: ${esc(p.slice(0,2).join(', '))}${p.length>2?' e mais '+(p.length-2):''}</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`)});
+ let nP=0,prim=null;L.forEach(l=>{let p=[];try{p=lPend(l)}catch(e){}if(p.length){nP++;if(!prim)prim=l}});
+ if(nP)it.push(`<button type="button" class="dact" onclick="S.tab='lists';S.lv=null;S.lvm=0;R()"><span><b>${nP} ${nP>1?'cultos próximos têm':'culto próximo tem'} pendências</b><small>Veja o que falta em cada um na lista de repertórios</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`);
  return`<div class="dacw"><h1>Painel</h1>${it.length?`<p class="mut">Precisa de ação</p>${it.join('')}`:`<div class="dact ok"><span><b>${UI.ck} Tudo em dia</b><small>Os próximos cultos estão completos.</small></span></div>`}</div>`}
 {const _v=vDash;vDash=function(){const h=_v.apply(this,arguments);return dashAct()+`<details class="dmore"><summary>Números e histórico</summary>${h}</details>`}}
 

@@ -794,6 +794,16 @@ with sync_playwright() as p:
      apvD();a.push(/Padrões de resposta/.test(dlg.innerText));dlg.close();
      delete window.__SB;S.tab='hoje';S.lv=null;R();return a}""")
     ok(all(r), 'aprovação por link: envia, recebe a resposta, mostra card e histórico', str(r))
+    # painel: pendências em um só cartão (sem repetir o cadastro); erros por versão; último acesso dos membros
+    r = pg.evaluate("""async()=>{const a=[];S.band=0;
+     const mk=d=>{const o={select:()=>o,order:()=>o,limit:()=>o,eq:()=>o,then:(f,g)=>Promise.resolve({data:d}).then(f,g)};return o};
+     const old=window.__SB;
+     window.__SB={from:t=>mk(t=='erros'?[{id:1,ultima:new Date().toISOString(),vezes:2,origem:'js',versao:'01/01/2020 · 1',msg:'erro antigo',tela:'hoje'},{id:2,ultima:new Date().toISOString(),vezes:1,origem:'js',versao:VER,msg:'erro atual',tela:'lists'}]:t=='membros'?[{id:'m1',nome:'Ana Teste',funcoes:['Voz'],fixo:true,ativo:true,user_id:'u1'},{id:'m2',nome:'Beto Teste',funcoes:['Violão'],fixo:true,ativo:true,user_id:'u2'}]:t=='acessos'?[{user_id:'u1',ultimo:new Date().toISOString(),aparelho:'Android'}]:[]),rpc:async()=>({data:null})};
+     S.tab='dash';R();a.push(!/Falta:/.test(document.querySelector('#m').innerText));
+     await errD();const t1=dlg.innerText;a.push(/Na versão atual \\(1\\)/i.test(t1),/erro atual/.test(t1),/Versões antigas \\(1\\)/.test(t1));dlg.close();
+     await acD();const t2=dlg.innerText;a.push(/Acesso: hoje/.test(t2),/nunca abriu/.test(t2));dlg.close();
+     window.__SB=old;S.tab='hoje';R();return a}""")
+    ok(all(r), 'painel: pendências em um cartão, erros por versão e último acesso dos membros', str(r))
     # página da liderança do ministério (sem login): mostra o repertório e envia a resposta
     apc = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); ap = apc.new_page(); posts = []; apE = []
     ap.on('pageerror', lambda e: apE.append(str(e)))
