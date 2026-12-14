@@ -1,0 +1,8 @@
+/* 50 · Ajustes de tela pequena: menu "…" que não pode sair da tela e áreas de toque maiores sem mudar o visual */
+(()=>{try{const st=document.createElement('style');st.textContent=`.ehp{position:relative}.ehp::after{content:'';position:absolute;inset:-9px}
+.vfp{padding:11px 10px!important;margin-top:0!important}.sgm{min-height:44px}select{min-height:36px}
+@media(min-width:700px){.dacw,.dmore{max-width:760px;margin-left:auto!important;margin-right:auto!important}.dmore{padding-left:16px;padding-right:16px}}
+@media(max-width:480px){.rsm>div:last-child:nth-child(2){grid-column:1/-1}.rsm b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}}
+@media(max-width:350px){#tbb button span{font-size:.58rem!important;letter-spacing:-.3px;text-overflow:clip!important;max-width:none!important}#tbb button{padding-left:0!important;padding-right:0!important;min-width:0!important}}`;document.head.appendChild(st)}catch(e){}})();
+document.addEventListener('toggle',e=>{try{const d=e.target;if(!d||!d.open||!d.matches||!d.matches('details'))return;const p=d.querySelector(':scope>.amp');if(!p)return;p.style.transform='';
+ requestAnimationFrame(()=>{const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth;let dx=0;if(r.left<8)dx=8-r.left;else if(r.right>W-8)dx=W-8-r.right;if(dx)p.style.transform='translateX('+Math.round(dx)+'px)'})}catch(x){}},true);

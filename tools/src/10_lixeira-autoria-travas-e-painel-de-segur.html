@@ -140,7 +140,7 @@ function wtlBar(el){const b=document.createElement('div');b.className='dbar';
   else{el.style.transform='';setTimeout(()=>{el.style.transition=''},200)}};
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
  return b}
-function wtlEnsure(el){const f=el.firstElementChild;if(!f||!f.classList||!f.classList.contains('dbar'))el.insertBefore(wtlBar(el),el.firstChild)}
+function wtlEnsure(el){const bs=[...el.children].filter(c=>c.classList&&c.classList.contains('dbar'));bs.slice(1).forEach(x=>x.remove());if(!bs.length)el.insertBefore(wtlBar(el),el.firstChild)}
 [dlg,d2].forEach(el=>{wtlEnsure(el);new MutationObserver(()=>{wtlEnsure(el);if(el===dlg)cfBackEnsure()}).observe(el,{childList:true})});
 dlg.addEventListener('close',()=>{if(dlg.open)return;CFB=0;dlg.classList.remove('hasback')});
 d2.addEventListener('close',()=>{delete d2.dataset.k});

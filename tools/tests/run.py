@@ -375,6 +375,13 @@ with sync_playwright() as p:
     ok(r == [True, True, True], 'culto: "Cadastrar nova música" abre o editor completo e volta ao culto', str(r))
     r = pg.evaluate("""async()=>{const o=navigator.clipboard.writeText;navigator.clipboard.writeText('x').then(()=>1,()=>1);await new Promise(r=>setTimeout(r,300));return typeof o}""")
     ok(r == 'function', 'copiar: negação da área de transferência não gera erro solto', str(r))
+    r = pg.evaluate("""async()=>{S.band=false;const l=S.lists.find(x=>x.songIds.length);const g=lockG;lockG=()=>false;editList(l.id);lockG=g;await new Promise(r=>setTimeout(r,250));const a=document.querySelector('dialog[open]').querySelectorAll('.dx').length;dlg.close();return a}""")
+    ok(r == 1, 'janela do culto tem um único botão de fechar', str(r))
+    pg.evaluate("async()=>{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}"); pg.wait_for_timeout(500)
+    pg.set_viewport_size({'width': 320, 'height': 568}); pg.wait_for_timeout(200)
+    r = pg.evaluate("""async()=>{S.band=false;S.tab='songs';S.sel=(S.songs.find(x=>x.vmap&&x.vmap.length)||S.songs[0]).id;S.hide=true;R();const d=document.querySelector('.amr');d.open=true;await new Promise(r=>setTimeout(r,300));const e=document.querySelector('.amp').getBoundingClientRect();d.open=false;S.tab='hoje';S.sel=null;R();return [e.left>=0,e.right<=document.documentElement.clientWidth]}""")
+    ok(r == [True, True], 'celular 320px: menu "…" da música cabe na tela', str(r))
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(100)
     r = pg.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelectorAll('dialog[open]').forEach(d=>d.close());await w(80);cfgD();const a=[!!$('#cfgRoot .cfp'),!!$('#cfgRoot .cfq'),document.querySelectorAll('#cfgRoot .cfg').length>=3,document.querySelectorAll('#cfgRoot .swt').length>=2];
      cfQ('campo harmonico');a.push([...document.querySelectorAll('#cfgRoot .cfr')].filter(x=>!x.hidden).length);cfQ('zzzz');a.push(!$('#cfno').hidden);cfQ('');
      privD();await w(150);const bk=dlg.querySelector('.dback');a.push(!!bk);if(bk)bk.click();await w(150);a.push(!!$('#cfgRoot'),!dlg.querySelector('.dback'));dlg.close();await w(80);return a}""")

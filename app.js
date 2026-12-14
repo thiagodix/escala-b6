@@ -1267,7 +1267,7 @@ function wtlBar(el){const b=document.createElement('div');b.className='dbar';
   else{el.style.transform='';setTimeout(()=>{el.style.transition=''},200)}};
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
  return b}
-function wtlEnsure(el){const f=el.firstElementChild;if(!f||!f.classList||!f.classList.contains('dbar'))el.insertBefore(wtlBar(el),el.firstChild)}
+function wtlEnsure(el){const bs=[...el.children].filter(c=>c.classList&&c.classList.contains('dbar'));bs.slice(1).forEach(x=>x.remove());if(!bs.length)el.insertBefore(wtlBar(el),el.firstChild)}
 [dlg,d2].forEach(el=>{wtlEnsure(el);new MutationObserver(()=>{wtlEnsure(el);if(el===dlg)cfBackEnsure()}).observe(el,{childList:true})});
 dlg.addEventListener('close',()=>{if(dlg.open)return;CFB=0;dlg.classList.remove('hasback')});
 d2.addEventListener('close',()=>{delete d2.dataset.k});
@@ -2041,7 +2041,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='14/12/2026 · 469';
+const VER='14/12/2026 · 471';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3477,3 +3477,11 @@ async function envSend(){const F=ENV.files;if(!F||!F.length)return;try{if(naviga
 /* copiar: se o aparelho negar a área de transferência, tenta o jeito antigo e, se não der, avisa (sem erro solto) */
 (()=>{try{const c=navigator.clipboard;if(!c||!c.writeText)return;const w=c.writeText.bind(c),fb=t=>{try{const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(e);e.select();const r=document.execCommand('copy');e.remove();return r}catch(x){return false}};
  c.writeText=t=>{let p;try{p=w(t)}catch(e){p=Promise.reject(e)}return p.catch(()=>fb(t)?undefined:(toast('Não consegui copiar. Selecione o texto e copie.'),new Promise(()=>{})))}}catch(e){}})();
+/* 50 · Ajustes de tela pequena: menu "…" que não pode sair da tela e áreas de toque maiores sem mudar o visual */
+(()=>{try{const st=document.createElement('style');st.textContent=`.ehp{position:relative}.ehp::after{content:'';position:absolute;inset:-9px}
+.vfp{padding:11px 10px!important;margin-top:0!important}.sgm{min-height:44px}select{min-height:36px}
+@media(min-width:700px){.dacw,.dmore{max-width:760px;margin-left:auto!important;margin-right:auto!important}.dmore{padding-left:16px;padding-right:16px}}
+@media(max-width:480px){.rsm>div:last-child:nth-child(2){grid-column:1/-1}.rsm b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}}
+@media(max-width:350px){#tbb button span{font-size:.58rem!important;letter-spacing:-.3px;text-overflow:clip!important;max-width:none!important}#tbb button{padding-left:0!important;padding-right:0!important;min-width:0!important}}`;document.head.appendChild(st)}catch(e){}})();
+document.addEventListener('toggle',e=>{try{const d=e.target;if(!d||!d.open||!d.matches||!d.matches('details'))return;const p=d.querySelector(':scope>.amp');if(!p)return;p.style.transform='';
+ requestAnimationFrame(()=>{const r=p.getBoundingClientRect(),W=document.documentElement.clientWidth;let dx=0;if(r.left<8)dx=8-r.left;else if(r.right>W-8)dx=W-8-r.right;if(dx)p.style.transform='translateX('+Math.round(dx)+'px)'})}catch(x){}},true);
