@@ -669,11 +669,11 @@ async function fxDbSet(key,ab){try{const db=await fxDbOpen();if(!db)return;const
 }catch(e){}}
 /* ---- decodificação e waveform ---- */
 async function fxDecodeTrack(t){try{const ctx=fxEnsureCtx(),key=t.url+'|'+(t.ver||'');
- let ab=await fxDbGet(key);
- if(ab){t.buf=await ctx.decodeAudioData(ab);return}
- const r=await fetch(t.url);if(!r.ok)throw new Error('HTTP '+r.status);ab=await r.arrayBuffer();
+ t.st='cache';let ab=await fxDbGet(key);
+ if(ab){t.st='decod';t.buf=await ctx.decodeAudioData(ab);t.st='ok';return}
+ t.st='rede';const r=await fetch(t.url);if(!r.ok)throw new Error('HTTP '+r.status);ab=await r.arrayBuffer();t.st='guarda';
  try{await fxDbSet(key,ab.slice(0))}catch(e){}
- t.buf=await ctx.decodeAudioData(ab)}catch(e){t.err=String(e&&e.message||e).slice(0,100);try{errEnv('faixa '+String(t.url||'').replace(/^https?:\/\/([^\/]+).*\/([^\/]+)$/,'$1/$2')+': '+t.err,'','faixa')}catch(x){}}}
+ t.st='decod';t.buf=await ctx.decodeAudioData(ab);t.st='ok'}catch(e){t.err=String(e&&e.message||e).slice(0,100);try{errEnv('faixa '+String(t.url||'').replace(/^https?:\/\/([^\/]+).*\/([^\/]+)$/,'$1/$2')+': '+t.err,'','faixa')}catch(x){}}}
 function fxDrawFromBuffer(k,buf){fxDrawMaster();try{const cv=$('#fxwf_'+k);if(!cv||!buf)return;const data=buf.getChannelData(0);
  const w=cv.width=cv.clientWidth||280,h=cv.height=22,step=Math.max(1,Math.floor(data.length/w));
  const c=cv.getContext('2d');c.clearRect(0,0,w,h);c.fillStyle='#00CDD3';
@@ -784,6 +784,7 @@ function fxmOpen(id,hk){hk=hk||'o';const s=stObj(id),SG=s&&stGet(s,hk);if(!s||!S
   }else if(ld)ld.style.display='none';
   if(b)b.disabled=falhas.length>0&&falhas.length==FXA.length}};
  if(!FXA.length)markLoaded();
+ setTimeout(()=>{try{if(FXSONG!=id)return;const w=FXA.filter(t=>!t.buf&&!t.err);if(w.length){const r=w.map(t=>t.k+':'+(t.st||'?')).join(',');errEnv('faixas travadas '+r,'','faixa');const ld=$('#fxload');if(ld&&ld.style.display!='none')ld.textContent='Ainda carregando… ('+r+')'}}catch(e){}},30000);
  FXA.forEach(t=>{fxDecodeTrack(t).then(()=>{if(FXSONG!=id)return;if(t.buf){FXDUR=Math.max(FXDUR,t.buf.duration);fxDrawFromBuffer(t.k,t.buf)}markLoaded()})});
  if(!stTom(s,hk)&&stSrc(s,hk)){
   fxDetectKey(stSrc(s,hk),ctx).then(k=>{if(FXSONG!=id||FXHK!=hk)return;if(k){stTomSet(s,hk,k);if(s!==D)save()}else FXTOMFAIL=true;fxTomPaint()})}
@@ -2043,7 +2044,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='15/12/2026 · 475';
+const VER='15/12/2026 · 476';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
