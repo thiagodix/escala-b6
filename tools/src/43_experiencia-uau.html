@@ -3,14 +3,9 @@
 const UI={ck:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>',hp:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',x:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',sp:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.9L17 19l-5-3.1L7 19l1.5-5.8L4 9.3l5.8-.7z"/></svg>',us:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'};
 const uLs=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('rep.'+k)||'null');localStorage.setItem('rep.'+k,JSON.stringify(v))}catch(e){return null}};
 /* ---- resumo da escala logo abaixo da saudação ---- */
-function hjSum(l){if(!l||!l.date)return'';const T=td(),n=dd(l.date,T),wd=new Date(l.date+'T00:00').toLocaleDateString('pt-BR',{weekday:'long'}),ro=S.band&&meG()?meRoles(l,meG()):[];
- const q=n==0?'é hoje':n==1?'é amanhã':'faltam '+n+' dias',h=l.turno?', '+l.turno:'';
- return`<p class="hjsum">${ro.length?`${esc(wd.charAt(0).toUpperCase()+wd.slice(1)+h)} · sua função: <b>${esc(ro.join(' e '))}</b> · ${q}`:`Próximo culto: ${esc(wd+h)} · ${q}`}</p>`}
 /* ---- preparo: músicas que a pessoa já abriu ou ouviu ---- */
 function prepGet(lid){const m=uLs('prep')||{};return m[lid]||[]}
 function prepMark(lid,sid){if(!lid||!sid)return;const m=uLs('prep')||{},a=m[lid]||[];if(a.includes(sid))return;a.push(sid);m[lid]=a;const ks=Object.keys(m);if(ks.length>40)delete m[ks[0]];uLs('prep',m)}
-function prepCard(l,ss){if(!ss.length||l.date==td())return'';const p=prepGet(l.id),n=ss.filter(s=>p.includes(s.id)).length,t=ss.length,ok=n>=t,pc=Math.round(n/t*100);
- return`<div class="hjprep${ok?' ok':''}"><div class="hjpt"><span>${ok?UI.ck+' Tudo pronto para o culto':'Seu preparo'}</span><b>${n} de ${t}</b></div><div class="hjpb" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}" aria-label="Músicas preparadas"><i style="width:${pc}%"></i></div>${ok?'':`<button type="button" class="hjpe" onclick="ensaiar('${l.id}')">${UI.hp} Ensaiar agora</button>`}</div>`}
 function ensaiar(lid){const l=S.lists.find(x=>x.id==lid);if(!l)return;hap&&hap(10);const p=prepGet(lid),ss=l.songIds.map(id=>S.songs.find(x=>x.id==id)).filter(Boolean),nx=ss.find(s=>!p.includes(s.id))||ss[0];
  const mk=mineK(l);if(nx&&mk.length&&stGet(nx,'o')){S.tab='songs';S.vw='mapa';S.vwA='';S.sel=nx.id;S.ctx=lid;S.hide=true;R();scrollTo(0,0);fxmOpen(nx.id,'o');mineLow(mk);return}
  let q=[];try{q=typeof audQ=='function'?audQ(l):[]}catch(e){}
@@ -20,7 +15,6 @@ function ensaiar(lid){const l=S.lists.find(x=>x.id==lid);if(!l)return;hap&&hap(1
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hjl .sgp:not(.off)');if(!b)return;const li=b.closest('li'),m=li&&li.querySelector('.hjm'),o=m&&m.getAttribute('onclick')||'',a=/S\.sel='([^']+)'/.exec(o),c=/S\.ctx='([^']+)'/.exec(o);if(a&&c)prepMark(c[1],a[1])},true);
 /* ---- retrospectiva do ano ---- */
 function rtYear(){const d=new Date();return d.getMonth()==0?d.getFullYear()-1:d.getFullYear()}
-function rtSeason(){const d=new Date(),m=d.getMonth();return(m==10&&d.getDate()>=20)||m==11||m==0}
 function rtData(){const Y=String(rtYear()),T=td(),me=S.band?meG():(meG()||''),all=S.lists.filter(l=>l.date&&l.date.slice(0,4)==Y&&l.date<=T&&(l.songIds||[]).length),mine=me?all.filter(l=>meIn(l,me)):[],pers=mine.length>0,L=pers?mine:all,mz=nz(me||'').trim();
  const sc={},kc={},pc={},fc={},ac={},mc={},tc={},fst={};let tot=0,ceia=0,hz=0,vt=0;
  S.lists.filter(l=>l.date).forEach(l=>(l.songIds||[]).forEach(id=>{if(!fst[id]||l.date<fst[id])fst[id]=l.date}));
@@ -31,8 +25,6 @@ function rtData(){const Y=String(rtYear()),T=td(),me=S.band?meG():(meG()||''),al
  const songs=top(sc).map(([id,c])=>({s:S.songs.find(x=>x.id==id),c})).filter(x=>x.s),nov=songs.filter(x=>(fst[x.s.id]||'').slice(0,4)==Y);
  const wk=[...new Set(L.map(l=>{const q=l.date.split('-').map(Number);return Math.floor((Date.UTC(q[0],q[1]-1,q[2])/864e5+3)/7)}))].sort((a,b)=>a-b);let stk=0,cur=0,pw=null;wk.forEach(w=>{cur=pw!==null&&w==pw+1?cur+1:1;pw=w;if(cur>stk)stk=cur});
  return{Y,pers,all:all.length,stk,tn:(top(tc)[0]||[0,0])[1],n:L.length,tot,songs,nov,key:(top(kc)[0]||[])[0]||'',keys:top(kc).slice(0,3),ppl:top(pc).slice(0,5),nppl:Object.keys(pc).length,fn:top(fc).slice(0,2).map(x=>x[0]),art:top(ac).slice(0,3),mes:bm?{m:MN[+bm[0]-1],c:bm[1]}:null,turno:(top(tc)[0]||[])[0]||'',ceia,hz,vt,first:srt[0],last:srt[srt.length-1]}}
-function rtCard(){if(!rtSeason()||uLs('rtx')==rtYear())return'';{const n=nextL();if(n&&n.date==td())return''}const d=rtData();if(d.n<1)return'';
- return`<div class="hjrt" role="button" tabindex="0" onclick="retroD()"><span class="hjrti">${UI.sp}</span><span class="hjrtx"><b>Seu ano na B6 · ${d.Y}</b><small>${d.pers?`${d.n} ${d.n==1?'culto':'cultos'}, ${d.songs.length} músicas e as pessoas do seu ano`:'O ano da banda em números'}</small></span><button type="button" class="hjrtc" aria-label="Ocultar" onclick="event.stopPropagation();uLs('rtx',rtYear());R()">${UI.x}</button></div>`}
 let RT=null;
 function rtArq(d){if(!d||!d.pers||d.n<3)return null;const tv=d.hz+d.vt,pv=tv?d.vt/tv:0,sh=d.all?d.n/d.all:0,nv=d.songs.length?d.nov.length/d.songs.length:0,ts=d.n?d.tn/d.n:0;
  if(d.all>=3&&sh>=.7)return['O Fiel','Você esteve em '+Math.round(sh*100)+'% dos cultos da banda. A equipe contou com você.'];
@@ -73,8 +65,6 @@ function retroImg(){if(!RT)return;const d=RT.d,e=d.pers,W=1080,H=1920,c=document
  c.toBlob(async b=>{if(!b)return retroShare();const f=new File([b],'meu-ano-na-b6-'+d.Y+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(er){if(er&&er.name=='AbortError')return}retroShare()},'image/png')}
 function retroShare(){if(!RT)return;const d=RT.d,e=d.pers,t=[`✨ ${e?'Meu ano':'O ano da banda'} na B6 · ${d.Y}`,'',`🙌 ${d.n} ${d.n==1?'culto':'cultos'} servindo${e&&d.fn.length?' no '+d.fn.join(' e '):''}`,`🎶 ${d.tot} músicas tocadas, ${d.songs.length} diferentes`,d.nov.length?`🆕 ${d.nov.length} ${d.nov.length==1?'música nova':'músicas novas'} no repertório`:'',d.songs[0]?`🔁 A mais tocada: ${d.songs[0].s.title} (${d.songs[0].c}×)`:'',d.art[0]?`🎤 Artista mais presente: ${d.art[0][0]}`:'',d.ppl[0]&&e?`🤝 Quem mais tocou comigo: ${d.ppl.slice(0,3).map(x=>x[0]).join(', ')}`:'','',typeof SITE=='string'?SITE:'https://fervor.website'].filter((x,i,a)=>x!==''||(a[i-1]!==''&&i>0)).join('\n');
  if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{try{navigator.clipboard.writeText(t).then(()=>toast('Texto copiado'))}catch(e){say(t)}}}
-function pfCard(){const m=typeof ME_M!=='undefined'&&ME_M;if(!m||!S.band||uLs('pfx'))return'';const f=[!m.foto_url?'foto':'',!m.whatsapp?'WhatsApp':''].filter(Boolean);if(!f.length)return'';
- return`<div class="hjrt hjpf" role="button" tabindex="0" onclick="tab('perf')"><span class="hjrti">${UI.us}</span><span class="hjrtx"><b>Complete seu perfil</b><small>Falta: ${esc(f.join(' e '))}. Assim a banda reconhece você.</small></span><button type="button" class="hjrtc" aria-label="Ocultar" onclick="event.stopPropagation();uLs('pfx',1);R()">${UI.x}</button></div>`}
 /* ---- encaixe no Hoje + entrada animada (uma vez por sessão) ---- */
 {const _h=vHoje;vHoje=function(){let h=_h.apply(this,arguments);try{const T=td(),l=myNxL(T)||nextL();if(l){const ss=l.songIds.map(id=>S.songs.find(x=>x.id==id)).filter(Boolean);void ss}}catch(e){}
  return h}}

@@ -3,10 +3,6 @@ let LKM='',PRET=null;
 function lkMsg(t){LKM=t;const e=$('#lks');if(e)e.innerHTML=t}
 const slugT=s=>decodeURIComponent(s||'').replace(/\.html?$/,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
 const keyOk=k=>/^[A-G][#b]?m?$/.test(k||'');
-async function aiSong(t,a,extra){let sm=null;try{sm=window.claude&&await claude.use('sample')}catch(e){}if(!sm)return null;
- try{const r=await sm.json(`Você ajuda um ministério de louvor brasileiro a cadastrar músicas. ${extra||''}
-Dados: título do vídeo/faixa: "${String(t||'').slice(0,200)}"; canal/autor: "${String(a||'').slice(0,120)}".
-Responda SOMENTE JSON: {"titulo":"nome da música, sem (Ao Vivo), (Clipe Oficial), feat. etc.","artista":"intérprete principal (cantor, banda ou ministério); vazio se não souber","tom":"tom original da gravação mais conhecida em notação americana (ex.: G, Bb, F#m); vazio se não tiver certeza razoável","confianca":"alta, media ou baixa"}`,{modelTier:'default'});return r&&typeof r=='object'?r:null}catch(e){return null}}
 async function lnkMeta(u){if(YTRX.test(u)&&ytId(u)){const m=await ytMeta('https://youtu.be/'+ytId(u));if(!m)return null;const P=ytParse(m.title,m.author_name);return{title:P.title,artist:P.artist,raw:m.title,author:m.author_name||''}}
  if(/open\.spotify\.com\//i.test(u)){try{const r=await fetch('https://open.spotify.com/oembed?url='+encodeURIComponent(u.split('?')[0]));if(r.ok){const j=await r.json();if(j&&j.title)return{title:TC(String(j.title).toUpperCase()),artist:'',raw:j.title,author:'Spotify'}}}catch(e){}}return null}
 async function lkAuto(u,force){u=(u||'').trim();if(!u)return;

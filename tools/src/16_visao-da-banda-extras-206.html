@@ -1,10 +1,8 @@
 /* ===== visão da banda: extras (206) */
 const BI={play:'M8 5.5v13l11-6.5z',yt:'M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM10 9v6l5-3z',ok:'M5 12l5 5L20 7',tv:'M4 6h16v11H4zM8 21h8M12 17v4',pin:'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z',st:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',sr:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',dl:'M12 4v11M7 10l5 5 5-5M5 20h14'};
 const bIc=k=>`<svg viewBox="0 0 24 24"><path d="${BI[k]}"/></svg>`;
-function slugN(n){return String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function iSing(l,s){const me=meNameX();if(!me)return false;const c=nz((l.cant||{})[s.id]||'');if(!c)return false;const f=nz(me).trim(),p=f.split(' ')[0];if(c.includes(f))return true;return new RegExp('(^|[^a-z])'+p.replace(/[^a-z]/g,'')+'([^a-z]|$)').test(c)}
 function ytId(u){if(!u)return'';try{u=decodeURIComponent(String(u))}catch(e){}const m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(u);return m?m[1]:''}
-function ytIds(l){const o=[];rotSongs(l).forEach(id=>{const s=S.songs.find(x=>x.id==id);if(!s)return;[s.link,...(s.mlinks||[])].forEach(u=>{const y=ytId(u);if(y&&!o.includes(y))o.push(y)})});return o.slice(0,50)}
 function audQ(l){const q=[];rotSongs(l).forEach(id=>{const s=S.songs.find(x=>x.id==id);if(!s)return;const b=baFor(s,l);if(b&&!isLk(b.url))q.push({id:s.id,url:b.url,title:'Banda · '+s.title});else if(s.vs&&s.vs.url&&!isLk(s.vs.url))q.push({id:s.id,url:s.vs.url,title:'VS · '+s.title})});return q}
 function ouvir(lid){const l=S.lists.find(x=>x.id==lid);if(!l)return;const q=audQ(l);if(!q.length)return toast('Nenhum áudio neste repertório');Q={q,i:0};vqLoad();toast('Tocando '+q.length+' áudio(s) em sequência')}
 function cfG(){try{return JSON.parse(localStorage.getItem('rep.cf')||'{}')}catch(e){return{}}}
