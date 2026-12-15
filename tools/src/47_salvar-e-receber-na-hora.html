@@ -27,7 +27,7 @@ function syCatch(f){try{if(!DBX||S.band||S.bandPrev||SYP)return;if(!f&&Date.now(
 function syWatch(){try{if(SYCH||!DBX||S.band||S.bandPrev)return;const c=FVC();if(!c||!c.channel)return;
  const ch=c.channel('team-sync-'+Math.random().toString(36).slice(2,8));
  ch.on('postgres_changes',{event:'*',schema:'public',table:'team'},pl=>{if(pl&&pl.new&&pl.eventType!='DELETE')syRecv(pl.new)});
- ch.subscribe(st=>{if(st=='SUBSCRIBED'){if(SYRD)syCatch(true);SYRD=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){try{c.removeChannel(ch)}catch(e){}if(SYCH===ch)SYCH=null}});
+ ch.subscribe(st=>{if(st=='SUBSCRIBED'){if(SYRD)syCatch(true);SYRD=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){if(ch.__rm)return;ch.__rm=1;if(SYCH===ch)SYCH=null;setTimeout(()=>{try{c.removeChannel(ch)}catch(e){}},0)}});
  SYCH=ch}catch(e){SYCH=null}}
 setInterval(syWatch,8000);setTimeout(syWatch,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')syCatch()});addEventListener('online',()=>syCatch(true));addEventListener('focus',()=>syCatch());

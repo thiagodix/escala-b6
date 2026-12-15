@@ -13,7 +13,7 @@ let S={ql:'',mig:{},songs:[],lists:[],tab:'lists',sel:null,lv:null,ctx:null,q:''
 function load(){load0();S.songs.forEach(splitT);save()}
 function load0(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);if(!d.dd){S.songs=S.songs.filter(s=>!MG[s.id]);S.lists.forEach(l=>l.songIds=[...new Set(l.songIds.map(x=>MG[x]||x))]);save()}return}}catch(e){}S.songs=SEED;S.lists=typeof LISTS0!='undefined'?LISTS0:[];S.fresh=1;save()}
 function save(){if(S.band)return;uShow();try{lsTrack()}catch(e){}lsQ();push();pubQ()}
-let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){if(!window.__lsW){window.__lsW=1;try{toast('Sem espaço no aparelho para a cópia offline. Seus dados continuam salvos no servidor.');errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}}
+let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){if(!window.__lsW){window.__lsW=1;try{errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}}
 /* grava no aparelho logo depois do toque (não trava a tela); ao sair ou esconder o app, grava na hora */
 function lsQ(){if(LSQ)return;LSQ=setTimeout(lsFlush,350)}
 ['pagehide','visibilitychange','beforeunload'].forEach(e=>addEventListener(e,()=>{if(e!='visibilitychange'||document.visibilityState=='hidden')lsFlush()}));
@@ -671,9 +671,9 @@ async function fxDbSet(key,ab){try{const db=await fxDbOpen();if(!db)return;const
 async function fxDecodeTrack(t){try{const ctx=fxEnsureCtx(),key=t.url+'|'+(t.ver||'');
  let ab=await fxDbGet(key);
  if(ab){t.buf=await ctx.decodeAudioData(ab);return}
- const r=await fetch(t.url);ab=await r.arrayBuffer();
+ const r=await fetch(t.url);if(!r.ok)throw new Error('HTTP '+r.status);ab=await r.arrayBuffer();
  try{await fxDbSet(key,ab.slice(0))}catch(e){}
- t.buf=await ctx.decodeAudioData(ab)}catch(e){}}
+ t.buf=await ctx.decodeAudioData(ab)}catch(e){t.err=String(e&&e.message||e).slice(0,100);try{errEnv('faixa '+String(t.url||'').replace(/^https?:\/\/([^\/]+).*\/([^\/]+)$/,'$1/$2')+': '+t.err,'','faixa')}catch(x){}}}
 function fxDrawFromBuffer(k,buf){fxDrawMaster();try{const cv=$('#fxwf_'+k);if(!cv||!buf)return;const data=buf.getChannelData(0);
  const w=cv.width=cv.clientWidth||280,h=cv.height=22,step=Math.max(1,Math.floor(data.length/w));
  const c=cv.getContext('2d');c.clearRect(0,0,w,h);c.fillStyle='#00CDD3';
@@ -780,7 +780,7 @@ function fxmOpen(id,hk){hk=hk||'o';const s=stObj(id),SG=s&&stGet(s,hk);if(!s||!S
   const falhas=FXA.filter(t=>!t.buf);
   if(falhas.length){
    const nomes=falhas.map(t=>(FXL.find(x=>x[0]==t.k)||[t.k,t.k])[1]).join(', ');
-   if(ld){ld.style.display='block';ld.style.color='#ffd48a';ld.textContent=(falhas.length==FXA.length?'Não consegui carregar nenhuma faixa':'Não consegui carregar: '+nomes)+'. Verifique sua internet e tente de novo; se continuar, avise quem administra o repertório.'}
+   if(ld){ld.style.display='block';ld.style.color='#ffd48a';ld.textContent=(falhas.length==FXA.length?'Não consegui carregar nenhuma faixa':'Não consegui carregar: '+nomes)+'. Verifique sua internet e tente de novo; se continuar, avise quem administra o repertório.'+(falhas[0]&&falhas[0].err?' (motivo: '+falhas[0].err+')':'')}
   }else if(ld)ld.style.display='none';
   if(b)b.disabled=falhas.length>0&&falhas.length==FXA.length}};
  if(!FXA.length)markLoaded();
@@ -2043,7 +2043,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='14/12/2026 · 474';
+const VER='15/12/2026 · 475';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3454,7 +3454,7 @@ function syCatch(f){try{if(!DBX||S.band||S.bandPrev||SYP)return;if(!f&&Date.now(
 function syWatch(){try{if(SYCH||!DBX||S.band||S.bandPrev)return;const c=FVC();if(!c||!c.channel)return;
  const ch=c.channel('team-sync-'+Math.random().toString(36).slice(2,8));
  ch.on('postgres_changes',{event:'*',schema:'public',table:'team'},pl=>{if(pl&&pl.new&&pl.eventType!='DELETE')syRecv(pl.new)});
- ch.subscribe(st=>{if(st=='SUBSCRIBED'){if(SYRD)syCatch(true);SYRD=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){try{c.removeChannel(ch)}catch(e){}if(SYCH===ch)SYCH=null}});
+ ch.subscribe(st=>{if(st=='SUBSCRIBED'){if(SYRD)syCatch(true);SYRD=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){if(ch.__rm)return;ch.__rm=1;if(SYCH===ch)SYCH=null;setTimeout(()=>{try{c.removeChannel(ch)}catch(e){}},0)}});
  SYCH=ch}catch(e){SYCH=null}}
 setInterval(syWatch,8000);setTimeout(syWatch,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')syCatch()});addEventListener('online',()=>syCatch(true));addEventListener('focus',()=>syCatch());
