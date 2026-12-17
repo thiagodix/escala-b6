@@ -1853,7 +1853,7 @@ function tlSt(it,d0,n){if(d0>0)return'up';if(d0<0)return'done';if(it.s==null)ret
 function tlV(l,T,c,so){const A=tlItems(l);if(!A.length)return'';const d0=dd(l.date,T),n=hmN(),P=A.find(x=>x.k=='pas')||A[0],sp=tlSt(P,d0,n);let ss='';
  if(d0>0)ss=cdn(d0);else if(d0<0)ss='Já aconteceu';else if(sp=='up')ss=P.s!=null?'Em '+tlDur(P.s-n):'Hoje';else if(sp=='now'){const e=P.e!=null&&P.e>P.s?P.e:null;ss='Agora'+(e?' · termina às '+tlHm(e)+' (faltam '+tlDur(Math.max(1,e-n))+')':'')}else ss='Já aconteceu';
  return`<div class="tlw" data-l="${l.id}" data-c="${c?1:0}" data-s="${so?1:0}"><div class="tlh ${sp}"><div class="tlk"><i class="tld"></i>${esc(P.t.toUpperCase())}</div><div class="tlt">${esc(P.r)}</div><div class="tls">${esc(ss)}</div></div>${so?'':tlO(l,T,A,d0,n,P)}</div>`}
-function tlO(l,T,A,d0,n,P,x){return`<ol class="tll${x?' tlr':''}"${x?` data-l="${l.id}"`:''}>${A.map(it=>`<li class="${tlSt(it,d0,n)}${it===P?' pas':''}"><span class="tlx">${esc(it.t)}</span><b class="tlm">${esc(it.r)}</b></li>`).join('')}</ol>`}
+function tlO(l,T,A,d0,n,P,x){return`<ol class="tll${x?' tlr':''}"${x?` data-l="${l.id}"`:''}>${A.filter(it=>d0!=0||tlSt(it,d0,n)!='done').map(it=>`<li class="${tlSt(it,d0,n)}${it===P?' pas':''}"><span class="tlx">${esc(it.t)}</span><b class="tlm">${esc(it.r)}</b></li>`).join('')}</ol>`}
 function tlR(l,T){const A=tlItems(l);if(!A.length)return'';return tlO(l,T,A,dd(l.date,T),hmN(),A.find(x=>x.k=='pas')||A[0],1)}
 function tlTick(){if(document.hidden)return;document.querySelectorAll('.tlw').forEach(e=>{const l=S.lists.find(x=>x.id==e.dataset.l);if(!l)return;const h=tlV(l,td(),e.dataset.c=='1',e.dataset.s=='1');if(h&&h!=e.outerHTML)e.outerHTML=h});document.querySelectorAll('.tll.tlr').forEach(e=>{const l=S.lists.find(x=>x.id==e.dataset.l);if(!l)return;const h=tlR(l,td());if(h&&h!=e.outerHTML)e.outerHTML=h})}
 setInterval(tlTick,30000);document.addEventListener('visibilitychange',tlTick);
@@ -2028,7 +2028,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='17/12/2026 · 478';
+const VER='17/12/2026 · 479';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
