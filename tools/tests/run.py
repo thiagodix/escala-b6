@@ -406,7 +406,9 @@ with sync_playwright() as p:
      a.push(tlSt({k:'pas',s:465,e:490},0,400),tlSt({k:'pas',s:465,e:490},0,470),tlSt({k:'pas',s:465,e:490},0,500),tlSt({k:'pas',s:465},5,0),tlSt({k:'pas',s:465},-1,0));
      a.push(typeof tlIcs=='undefined',!/Agenda/.test(w.innerHTML));
      [l.hBanda,l.hGain,l.passHora,l.passFim,l.date,l.hCrtv]=o;return a}""")
-    ok(r == [3, '07:45 – 08:10', 1, 'Em 2099 dias'.replace('2099', str(r[3]).split(' ')[1]) if isinstance(r[3], str) and r[3].startswith('Em ') else r[3], 'up', 'now', 'done', 'up', 'done', True, True], 'horários do culto: linha do tempo, passagem em destaque e estados (sem botão de Agenda)', str(r))
+    r2 = pg.evaluate("()=>{const l=nextL(),o=[l.place,l.turno,l.date];const f=(p,t,d)=>{l.place=p;l.turno=t;l.date=d;return cultoH(l).join(',')};const a=[f('Mauá','Manhã','2099-05-10'),f('Santo André','Manhã','2099-05-10'),f('Santo André','Noite','2099-05-10'),f('Mauá','Noite','2099-05-13'),tlSt({k:'cul',s:1110},0,1190),tlSt({k:'cul',s:1110},0,1201)];[l.place,l.turno,l.date]=o;return a}")
+    ok(r2 == ['09:00,11:00', '09:00,11:30', '18:30', '20:00', 'now', 'done'], 'horário do culto: sessões por local/turno/dia e some 1h30 depois', str(r2))
+    ok(r == [4, '07:45 – 08:10', 1, 'Em 2099 dias'.replace('2099', str(r[3]).split(' ')[1]) if isinstance(r[3], str) and r[3].startswith('Em ') else r[3], 'up', 'now', 'done', 'up', 'done', True, True], 'horários do culto: linha do tempo, passagem em destaque e estados (sem botão de Agenda)', str(r))
     r = pg.evaluate("()=>{S.tab='esc';R();const a=[S.tab,document.querySelectorAll('[data-t=\"esc\"]').length,typeof vEsc];S.tab='lists';R();return a}")
     ok(r == ['hoje', 0, 'undefined'], 'menu Escala removido (sem botão, sem tela)', str(r))
     r = pg.evaluate("""()=>{const T=td(),l=S.lists.filter(x=>x.date&&x.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];const ob=l.banda,od=DISP_ALL;l.banda={...(l.banda||{}),vm:'Ana Teste',vf:'Bia Teste',so:'Cris Teste'};DISP_ALL={[l.id]:[{nome:'Ana Teste',status:'sim',obs:''},{nome:'Bia Teste',status:'nao',obs:'viagem'}]};S.tab='dash';R();

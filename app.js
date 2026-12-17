@@ -1846,10 +1846,12 @@ function tecFill(l){const k=tecK(l);if(!k)return;const g=TECG[k];if(!l.hBanda)l.
 function mm1(){if(S.mig.mm2)return;const T=td();S.lists.forEach(l=>{const k=tecK(l);if((l.date||'')>=T&&/^m[mnq]$/.test(k)){const g=TECG[k];l.hBanda=g[0];l.hGain=g[1];l.passHora=g[2];l.passFim=g[3];l.hCrtv=g[4]}});S.mig.mm1=1;S.mig.mm2=1}
 /* linha do tempo do dia: passagem de som em destaque, com contagem regressiva */
 const tmM=h=>{const m=/^\s*(\d{1,2}):(\d{2})/.exec(String(h||''));return m?(+m[1])*60+(+m[2]):null};
-function tlItems(l){const a=[];if(l.hCrtv)a.push({k:'crtv',t:'Chegada CRTV',r:String(l.hCrtv),s:tmM(l.hCrtv)});if(l.hBanda)a.push({k:'ban',t:'Banda pronta',r:String(l.hBanda),s:tmM(l.hBanda)});if(l.hGain)a.push({k:'gain',t:'Gain / check',r:String(l.hGain),s:tmM(l.hGain)});if(l.passHora||l.passFim)a.push({k:'pas',t:'Passagem de som',r:pasR(l)||('até '+l.passFim),s:tmM(l.passHora),e:tmM(l.passFim)});return a.sort((x,y)=>(x.s==null?1e4:x.s)-(y.s==null?1e4:y.s))}
+/* horário do culto (não fica salvo: vem do dia da semana, do turno e do local); cada sessão dura 1h30 */
+function cultoH(l){const pl=nz(l.place||'').trim();if(!l.date||(pl!='maua'&&pl!='santo andre'))return[];const wd=new Date(l.date+'T12:00').getDay(),t=nz(l.turno||'');if(wd!=0)return['20:00'];if(/manh/.test(t))return pl=='maua'?['09:00','11:00']:['09:00','11:30'];if(/noite/.test(t))return['18:30'];return[]}
+function tlItems(l){const a=[];if(l.date>=td())cultoH(l).forEach(h=>a.push({k:'cul',t:'Culto',r:h,s:tmM(h)}));if(l.hCrtv)a.push({k:'crtv',t:'Chegada CRTV',r:String(l.hCrtv),s:tmM(l.hCrtv)});if(l.hBanda)a.push({k:'ban',t:'Banda pronta',r:String(l.hBanda),s:tmM(l.hBanda)});if(l.hGain)a.push({k:'gain',t:'Gain / check',r:String(l.hGain),s:tmM(l.hGain)});if(l.passHora||l.passFim)a.push({k:'pas',t:'Passagem de som',r:pasR(l)||('até '+l.passFim),s:tmM(l.passHora),e:tmM(l.passFim)});return a.sort((x,y)=>(x.s==null?1e4:x.s)-(y.s==null?1e4:y.s))}
 const tlHas=l=>tlItems(l).length>0;
 const tlHm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),tlDur=d=>d>=60?Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':''):d+' min';
-function tlSt(it,d0,n){if(d0>0)return'up';if(d0<0)return'done';if(it.s==null)return'up';const e=it.e!=null&&it.e>it.s?it.e:it.s+(it.k=='pas'?30:10);return n<it.s?'up':n<e?'now':'done'}
+function tlSt(it,d0,n){if(d0>0)return'up';if(d0<0)return'done';if(it.s==null)return'up';const e=it.e!=null&&it.e>it.s?it.e:it.s+(it.k=='pas'?30:it.k=='cul'?90:10);return n<it.s?'up':n<e?'now':'done'}
 function tlV(l,T,c,so){const A=tlItems(l);if(!A.length)return'';const d0=dd(l.date,T),n=hmN(),P=A.find(x=>x.k=='pas')||A[0],sp=tlSt(P,d0,n);let ss='';
  if(d0>0)ss=cdn(d0);else if(d0<0)ss='Já aconteceu';else if(sp=='up')ss=P.s!=null?'Em '+tlDur(P.s-n):'Hoje';else if(sp=='now'){const e=P.e!=null&&P.e>P.s?P.e:null;ss='Agora'+(e?' · termina às '+tlHm(e)+' (faltam '+tlDur(Math.max(1,e-n))+')':'')}else ss='Já aconteceu';
  return`<div class="tlw" data-l="${l.id}" data-c="${c?1:0}" data-s="${so?1:0}"><div class="tlh ${sp}"><div class="tlk"><i class="tld"></i>${esc(P.t.toUpperCase())}</div><div class="tlt">${esc(P.r)}</div><div class="tls">${esc(ss)}</div></div>${so?'':tlO(l,T,A,d0,n,P)}</div>`}
@@ -2028,7 +2030,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='17/12/2026 · 479';
+const VER='17/12/2026 · 480';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
