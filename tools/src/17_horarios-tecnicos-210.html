@@ -13,10 +13,9 @@ function tlItems(l){const a=[];if(l.date>=td())cultoH(l).forEach(h=>a.push({k:'c
 const tlHas=l=>tlItems(l).length>0;
 const tlHm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),tlDur=d=>d>=60?Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':''):d+' min';
 function tlSt(it,d0,n){if(d0>0)return'up';if(d0<0)return'done';if(it.s==null)return'up';const e=it.e!=null&&it.e>it.s?it.e:it.s+(it.k=='pas'?30:it.k=='cul'?90:10);return n<it.s?'up':n<e?'now':'done'}
-function tlV(l,T,c,so){const A=tlItems(l);if(!A.length)return'';const d0=dd(l.date,T),n=hmN(),P=A.find(x=>x.k=='pas')||A[0],sp=tlSt(P,d0,n);let ss='';
- if(d0>0)ss=cdn(d0);else if(d0<0)ss='Já aconteceu';else if(sp=='up')ss=P.s!=null?'Em '+tlDur(P.s-n):'Hoje';else if(sp=='now'){const e=P.e!=null&&P.e>P.s?P.e:null;ss='Agora'+(e?' · termina às '+tlHm(e)+' (faltam '+tlDur(Math.max(1,e-n))+')':'')}else ss='Já aconteceu';
- return`<div class="tlw" data-l="${l.id}" data-c="${c?1:0}" data-s="${so?1:0}"><div class="tlh ${sp}"><div class="tlk"><i class="tld"></i>${esc(P.t.toUpperCase())}</div><div class="tlt">${esc(P.r)}</div><div class="tls">${esc(ss)}</div></div>${so?'':tlO(l,T,A,d0,n,P)}</div>`}
-function tlO(l,T,A,d0,n,P,x){return`<ol class="tll${x?' tlr':''}"${x?` data-l="${l.id}"`:''}>${A.filter(it=>d0!=0||tlSt(it,d0,n)!='done').map(it=>`<li class="${tlSt(it,d0,n)}${it===P?' pas':''}"><span class="tlx">${esc(it.t)}</span><b class="tlm">${esc(it.r)}</b></li>`).join('')}</ol>`}
+function tlV(l,T,c,so){const A=tlItems(l);if(!A.length||so)return'';const d0=dd(l.date,T),n=hmN();
+ return`<div class="tlw" data-l="${l.id}" data-c="${c?1:0}" data-s="0">${d0>0?`<div class="tls">${esc(cdn(d0))}</div>`:''}${tlO(l,T,A,d0,n)}</div>`}
+function tlO(l,T,A,d0,n,P,x){const V=A.filter(it=>d0!=0||tlSt(it,d0,n)!='done'),F=d0==0?(V.find(it=>tlSt(it,d0,n)=='now')||V.find(it=>tlSt(it,d0,n)=='up')):null;return`<ol class="tll${x?' tlr':''}"${x?` data-l="${l.id}"`:''}>${V.map(it=>`<li class="${tlSt(it,d0,n)}${it===F?' foc':''}"><span class="tlx">${esc(it.t)}</span><b class="tlm">${esc(it.r)}</b></li>`).join('')}</ol>`}
 function tlR(l,T){const A=tlItems(l);if(!A.length)return'';return tlO(l,T,A,dd(l.date,T),hmN(),A.find(x=>x.k=='pas')||A[0],1)}
 function tlTick(){if(document.hidden)return;document.querySelectorAll('.tlw').forEach(e=>{const l=S.lists.find(x=>x.id==e.dataset.l);if(!l)return;const h=tlV(l,td(),e.dataset.c=='1',e.dataset.s=='1');if(h&&h!=e.outerHTML)e.outerHTML=h});document.querySelectorAll('.tll.tlr').forEach(e=>{const l=S.lists.find(x=>x.id==e.dataset.l);if(!l)return;const h=tlR(l,td());if(h&&h!=e.outerHTML)e.outerHTML=h})}
 setInterval(tlTick,30000);document.addEventListener('visibilitychange',tlTick);
