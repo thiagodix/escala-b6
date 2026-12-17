@@ -794,6 +794,17 @@ with sync_playwright() as p:
      apvD();a.push(/Padrões de resposta/.test(dlg.innerText));dlg.close();
      delete window.__SB;S.tab='hoje';S.lv=null;R();return a}""")
     ok(all(r), 'aprovação por link: envia, recebe a resposta, mostra card e histórico', str(r))
+    # avisos do repertório: sino com contador e caixa de avisos (notificacoes)
+    r = pg.evaluate("""async()=>{const a=[];S.band=0;
+     const rows=[{id:'1',culto_id:'l_x',titulo:'Repertório alterado · Culto de Domingo, dom 17/01 (manhã)',corpo:'Ensaio: sex 15/01 · 19:30\\nMúsica incluída: Altar',criado_em:new Date().toISOString(),lida:false},{id:'2',culto_id:'l_y',titulo:'Repertório alterado · Quarta do Encontro',corpo:'Tom de Confio em Deus: C → D',criado_em:new Date(Date.now()-2*864e5).toISOString(),lida:true}];
+     let upd=null;const mk=d=>{const o={select:()=>o,order:()=>o,limit:()=>o,update:v=>{upd=v;return o},in:()=>o,then:(f,g)=>Promise.resolve({data:d}).then(f,g)};return o};
+     const old=window.__SB,oldB=window.__SBB;window.__SBB=undefined;window.__SB={from:t=>t=='notificacoes'?mk(rows):mk([]),rpc:()=>Promise.resolve({data:null})};
+     a.push(!!document.getElementById('ntbt'));
+     await ntLoad();a.push(document.querySelector('.ntbg').textContent=='1',!document.querySelector('.ntbg').hidden);
+     await ntD();a.push(/Avisos/.test(dlg.innerText),/Música incluída: Altar/.test(dlg.innerText),/Tom de Confio em Deus/.test(dlg.innerText),document.querySelectorAll('.ntc.nw').length==1);
+     a.push(upd&&upd.lida===true,document.querySelector('.ntbg').hidden);
+     dlg.close();window.__SB=old;window.__SBB=oldB;return a}""")
+    ok(all(r), 'avisos do repertório: sino, contador e caixa de avisos', str(r))
     # painel: pendências em um só cartão (sem repetir o cadastro); erros por versão; último acesso dos membros
     r = pg.evaluate("""async()=>{const a=[];S.band=0;
      const mk=d=>{const o={select:()=>o,order:()=>o,limit:()=>o,eq:()=>o,then:(f,g)=>Promise.resolve({data:d}).then(f,g)};return o};

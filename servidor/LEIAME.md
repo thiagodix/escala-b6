@@ -19,10 +19,14 @@ O código de cada uma fica em `servidor/funcao_<nome>/index.ts` (quem manda é o
 - `rotina-diaria` (todo dia 08h): avisos "Ensaio hoje" e "Culto hoje" só para quem está escalado.
 - `aviso-semana` (segunda 09h): "Programação da Semana".
 - `r2-mover` (a cada 30 min): leva faixas novas para o R2 (Worker `servidor/r2-worker/worker.js`) e troca os links.
+- `notif-enviar` (chamada a cada minuto pelo banco): manda por push os avisos de mudança do repertório já gravados em `notificacoes`.
 - `chat-aviso`, `enviar-aviso`, `gerenciar-acesso`, `agenda`, `buscar-cifra`, `separar-faixas`: chamadas pelo app.
 
 Os agendamentos (pg_cron) são: backup diário, rotina-diaria, aviso-semana, limpeza do histórico (domingo) e r2-mover.
-Só existem esses 3 avisos automáticos; não há aviso de erros.
+Avisos automáticos: Ensaio hoje, Culto hoje, Programação da Semana e Mudança do repertório; não há aviso de erros.
+
+## 34_avisos_repertorio.sql (avisos de mudança do repertório)
+Um gatilho em `team` registra em `mudancas_rep` as mudanças em cultos futuros (música incluída/retirada/alterada, versão, tom, ensaio, mapa vocal, voz principal). O job `fervor-avisos-repertorio` (pg_cron, todo minuto → `rep_despachar()`) espera 10 minutos sem novas mudanças no culto, junta tudo em um único aviso por pessoa e grava em `notificacoes` (caixa "Avisos" do sino no app; funciona sem push). ADM e cantores recebem tudo; músicos recebem tudo, menos mapa vocal e voz principal.
 
 ## 33_limpeza_15dez.sql
 Remove backups antigos de novembro e o lembrete de disponibilidade.
