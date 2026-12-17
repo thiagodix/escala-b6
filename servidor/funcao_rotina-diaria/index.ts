@@ -1,6 +1,6 @@
 // Fervor · Edge Function "rotina-diaria"
 // Chamada todo dia às 08h (horário de Brasília) pelo agendamento do banco (pg_cron).
-// Avisos automáticos do Fervor (só 3): Programação da Semana (segunda, função aviso-semana), Ensaio hoje e Culto hoje (esta função).
+// Avisos automáticos do Fervor: Programação da Semana (segunda, função aviso-semana), Ensaio hoje e Culto hoje (esta função). Todos também entram na caixa de avisos do app.
 // Quem recebe é só quem está escalado no culto. Não há aviso de erros.
 // Protegida por uma chave interna guardada em public.segredos (não é chamada pelo app).
 import webpush from "npm:web-push@3.6.7";
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
     // hoje no horário de Brasília (a data pode ser forçada só na simulação)
     const hoje = simular && typeof corpo.data === "string" ? corpo.data : new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
     const { data: rows } = await db.from("pub").select("id,j");
-    const { data: membros } = await db.from("membros").select("id,nome").eq("ativo", true);
+    const { data: membros } = await db.from("membros").select("id,nome,user_id").eq("ativo", true);
     let ensaios = 0, cultos = 0, avisados = 0;
     for (const r of rows ?? []) {
       let o: Record<string, any>;
@@ -84,10 +84,11 @@ Deno.serve(async (req) => {
           const p = tp === "ens"
             ? { title: "Ensaio hoje", body: (o.ensHora ? o.ensHora : "") + (o.ensLocal ? (o.ensHora ? " · " : "") + o.ensLocal : "") + ". Você: " + papeis.join(", ") + (nSongs ? ". " + nSongs + " músicas." : "."), tag: "ens-" + chaveL }
             : { title: "Culto hoje", body: (o.hBanda ? "Banda às " + o.hBanda : "") + (o.place ? (o.hBanda ? " · " : "") + o.place : "") + ". Você: " + papeis.join(", ") + ".", tag: "culto-" + chaveL };
+          if (!simular && m.user_id) await db.from("notificacoes").insert({ user_id: m.user_id, culto_id: cid, titulo: p.title, corpo: p.body, push_enviado: true });
           const n = await enviar([m.id], p);
           if (tp === "ens") ensaios++; else cultos++;
           avisados += n;
-          if (vapidOk && !simular) await db.from("lembretes_culto").upsert({ membro_id: m.id, culto_id: chaveL });
+          if (!simular) await db.from("lembretes_culto").upsert({ membro_id: m.id, culto_id: chaveL });
         }
       }
     }

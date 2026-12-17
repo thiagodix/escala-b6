@@ -26,7 +26,7 @@ Os agendamentos (pg_cron) são: backup diário, rotina-diaria, aviso-semana, lim
 Avisos automáticos: Ensaio hoje, Culto hoje, Programação da Semana e Mudança do repertório; não há aviso de erros.
 
 ## 34_avisos_repertorio.sql (avisos de mudança do repertório)
-Um gatilho em `team` registra em `mudancas_rep` as mudanças em cultos futuros (música incluída/retirada/alterada, versão, tom, ensaio, mapa vocal, voz principal). O job `fervor-avisos-repertorio` (pg_cron, todo minuto → `rep_despachar()`) espera 10 minutos sem novas mudanças no culto, junta tudo em um único aviso por pessoa e grava em `notificacoes` (caixa "Avisos" do sino no app; funciona sem push). ADM e cantores recebem tudo; músicos recebem tudo, menos mapa vocal e voz principal.
+Um gatilho em `team` registra em `mudancas_rep` as mudanças em cultos futuros (música incluída/retirada/alterada, versão, tom, ensaio, mapa vocal, voz principal). O job `fervor-avisos-repertorio` (pg_cron, todo minuto → `rep_despachar()`) espera 10 minutos sem novas mudanças no culto, junta tudo em um único aviso por pessoa e grava em `notificacoes` (caixa "Avisos" do sino no app; funciona sem push). ADM e cantores recebem tudo; músicos recebem tudo, menos mapa vocal e voz principal. Os avisos "Ensaio hoje", "Culto hoje", "Programação da Semana" e o devocional também são gravados em `notificacoes`, então aparecem na mesma caixa.
 
 ## 33_limpeza_15dez.sql
 Remove backups antigos de novembro e o lembrete de disponibilidade.

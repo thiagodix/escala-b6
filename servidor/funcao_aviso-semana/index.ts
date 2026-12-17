@@ -39,6 +39,14 @@ Deno.serve(async (req) => {
     const payload = JSON.stringify({ title: "B6: Programação da Semana", body: linhas.join("\n"), url: SITE, tag: "semana-" + hoje });
 
     const { data: subs } = await db.from("push_subs").select("endpoint,p256dh,auth").eq("semana", true);
+    // o mesmo texto também vai para a caixa de avisos de quem ativou o aviso semanal
+    const { data: ms } = await db.from("push_subs").select("membro_id").eq("semana", true);
+    const ids = [...new Set((ms ?? []).map((x) => x.membro_id).filter(Boolean))];
+    if (ids.length) {
+      const { data: us } = await db.from("membros").select("user_id").in("id", ids).not("user_id", "is", null);
+      const rowsN = (us ?? []).map((u) => ({ user_id: u.user_id, titulo: "B6: Programação da Semana", corpo: linhas.join("\n"), push_enviado: true }));
+      if (rowsN.length) await db.from("notificacoes").insert(rowsN);
+    }
     let ok = 0, falhas = 0;
     for (const s of subs ?? []) {
       try {

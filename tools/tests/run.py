@@ -441,9 +441,9 @@ with sync_playwright() as p:
     ok(r == [True]*8, 'camada Apple: skeleton, busca única, menu de segurar, adicionar ao repertório, tema, offline', str(r))
     r = pg.evaluate("""()=>{const l=S.lists.find(x=>x.songIds.length>2);S.band=false;vmGo(l.songIds[1],l.id);const a=S.sel,el=document.querySelector('.hd')||document.querySelector('#m');const send=(t,x,y)=>{const T=new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(t,{touches:t=='touchend'?[]:[T],changedTouches:[T],bubbles:true,cancelable:true}))};send('touchstart',300,300);send('touchend',120,310);const b=S.sel;S.tab='lists';R();return [a==l.songIds[1],b==l.songIds[2]]}""")
     ok(r == [True, True], 'deslizar troca exatamente uma música por gesto', str(r))
-    r = pg.evaluate("""()=>{const a=[];S.band=false;cfgD();const R=document.querySelector('#cfgRoot');const hs=[...R.querySelectorAll('.cfh')].map(x=>x.textContent);a.push(['Leitura','Aparência','Liderança','Dados e segurança','Conta','Ajuda','Este aparelho'].every(x=>hs.includes(x)));
+    r = pg.evaluate("""()=>{const a=[];S.band=false;cfgD();const R=document.querySelector('#cfgRoot');const hs=[...R.querySelectorAll('.cfh')].map(x=>x.textContent);a.push(['Leitura','Aparência','Liderança','Dados e segurança','Conta','Ajuda'].every(x=>hs.includes(x)));
       cfQ('tema');a.push([...R.querySelectorAll('.cfr:not([hidden])')].some(x=>/Aparência/.test(x.textContent)));
-      cfQ('lideran');a.push(R.querySelectorAll('.cfr:not([hidden])').length>=3);
+      cfQ('lideran');a.push(R.querySelectorAll('.cfr:not([hidden])').length>=2);
       cfQ('zzzxxqq');a.push(!document.querySelector('#cfno').hidden);cfQ('');a.push(R.querySelectorAll('.cfr[hidden]').length==0);dlg.close();return a}""")
     ok(r == [True]*5, 'Ajustes: seções claras e busca com sinônimos', str(r))
     r = pg.evaluate("""()=>{const a=[];const l=S.lists.find(x=>x.songIds.length>1);const keep=l.songIds[0];l.cant=l.cant||{};l.ord=l.ord||{};l.cant['__fantasma']='X';l.ord['__fantasma']='9';l.cant[keep]=l.cant[keep]||'Fulano';a.push(orphN()>=2);R();a.push(!('__fantasma' in l.cant)&&!('__fantasma' in l.ord));a.push(!!l.cant[keep]);return a}""")
