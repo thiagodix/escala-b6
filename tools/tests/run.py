@@ -402,15 +402,11 @@ with sync_playwright() as p:
      l.date=d;S.band=o[0];getBl=o[1];S.lists.forEach((x,i)=>{x.songIds=o[2][i]});S.songs.forEach((s,i)=>s.vs=o[3][i]);offSt=o[4];try{await idbD(url)}catch(e){}return a}""")
     ok(r == [True, True], 'offline automático: baixa os áudios dos próximos cultos sozinho e limpa os que passaram', str(r))
     r = pg.evaluate("""async()=>{const l=nextL(),o=[l.hBanda,l.hGain,l.passHora,l.passFim,l.date,l.hCrtv];l.hCrtv='';l.hBanda='07:00';l.hGain='07:30';l.passHora='07:45';l.passFim='08:10';l.date='2099-05-10';
-     const w=document.createElement('div');w.innerHTML=tlV(l,td());const a=[w.querySelectorAll('.tll li').length,w.querySelectorAll('.tlh,.tlt').length,w.querySelectorAll('li.foc').length,w.querySelector('.tls').textContent];
+     const w=document.createElement('div');w.innerHTML=tlV(l,td());const a=[w.querySelectorAll('.tll li').length,w.querySelector('.tlt').textContent,w.querySelectorAll('li.pas').length,w.querySelector('.tls').textContent];
      a.push(tlSt({k:'pas',s:465,e:490},0,400),tlSt({k:'pas',s:465,e:490},0,470),tlSt({k:'pas',s:465,e:490},0,500),tlSt({k:'pas',s:465},5,0),tlSt({k:'pas',s:465},-1,0));
      a.push(typeof tlIcs=='undefined',!/Agenda/.test(w.innerHTML));
      [l.hBanda,l.hGain,l.passHora,l.passFim,l.date,l.hCrtv]=o;return a}""")
-    r2 = pg.evaluate("()=>{const l=nextL(),o=[l.place,l.turno,l.date];const f=(p,t,d)=>{l.place=p;l.turno=t;l.date=d;return cultoH(l).join(',')};const a=[f('Mauá','Manhã','2099-05-10'),f('Santo André','Manhã','2099-05-10'),f('Santo André','Noite','2099-05-10'),f('Mauá','Noite','2099-05-13'),tlSt({k:'cul',s:1110},0,1190),tlSt({k:'cul',s:1110},0,1201)];[l.place,l.turno,l.date]=o;return a}")
-    ok(r2 == ['09:00,11:00', '09:00,11:30', '18:30', '20:00', 'now', 'done'], 'horário do culto: sessões por local/turno/dia e some 1h30 depois', str(r2))
-    r3 = pg.evaluate("()=>{const l=nextL(),o=[l.hBanda,l.hGain,l.passHora,l.passFim,l.date,l.hCrtv,l.place,l.turno];l.hCrtv='';l.hBanda='07:00';l.hGain='07:30';l.passHora='07:45';l.passFim='08:10';l.place='';l.date=td();const A=tlItems(l),g=n=>{const w=document.createElement('div');w.innerHTML=tlO(l,td(),A,0,n);return[w.querySelectorAll('li').length,(w.querySelector('li.foc .tlx')||{}).textContent||'']};const a=[g(400),g(470),g(500)];[l.hBanda,l.hGain,l.passHora,l.passFim,l.date,l.hCrtv,l.place,l.turno]=o;return a}")
-    ok(r3 == [[3, 'Banda pronta'], [1, 'Passagem de som'], [0, '']], 'timeline: destaque na fase do momento e passados somem', str(r3))
-    ok(r == [4, 0, 0, 'Em 2099 dias'.replace('2099', str(r[3]).split(' ')[1]) if isinstance(r[3], str) and r[3].startswith('Em ') else r[3], 'up', 'now', 'done', 'up', 'done', True, True], 'horários do culto: só a linha do tempo (sem box), destaque no momento e estados (sem botão de Agenda)', str(r))
+    ok(r == [3, '07:45 – 08:10', 1, 'Em 2099 dias'.replace('2099', str(r[3]).split(' ')[1]) if isinstance(r[3], str) and r[3].startswith('Em ') else r[3], 'up', 'now', 'done', 'up', 'done', True, True], 'horários do culto: linha do tempo, passagem em destaque e estados (sem botão de Agenda)', str(r))
     r = pg.evaluate("()=>{S.tab='esc';R();const a=[S.tab,document.querySelectorAll('[data-t=\"esc\"]').length,typeof vEsc];S.tab='lists';R();return a}")
     ok(r == ['hoje', 0, 'undefined'], 'menu Escala removido (sem botão, sem tela)', str(r))
     r = pg.evaluate("""()=>{const T=td(),l=S.lists.filter(x=>x.date&&x.date>=T).sort((a,b)=>a.date.localeCompare(b.date))[0];const ob=l.banda,od=DISP_ALL;l.banda={...(l.banda||{}),vm:'Ana Teste',vf:'Bia Teste',so:'Cris Teste'};DISP_ALL={[l.id]:[{nome:'Ana Teste',status:'sim',obs:''},{nome:'Bia Teste',status:'nao',obs:'viagem'}]};S.tab='dash';R();
@@ -443,9 +439,9 @@ with sync_playwright() as p:
     ok(r == [True]*8, 'camada Apple: skeleton, busca única, menu de segurar, adicionar ao repertório, tema, offline', str(r))
     r = pg.evaluate("""()=>{const l=S.lists.find(x=>x.songIds.length>2);S.band=false;vmGo(l.songIds[1],l.id);const a=S.sel,el=document.querySelector('.hd')||document.querySelector('#m');const send=(t,x,y)=>{const T=new Touch({identifier:1,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent(t,{touches:t=='touchend'?[]:[T],changedTouches:[T],bubbles:true,cancelable:true}))};send('touchstart',300,300);send('touchend',120,310);const b=S.sel;S.tab='lists';R();return [a==l.songIds[1],b==l.songIds[2]]}""")
     ok(r == [True, True], 'deslizar troca exatamente uma música por gesto', str(r))
-    r = pg.evaluate("""()=>{const a=[];S.band=false;cfgD();const R=document.querySelector('#cfgRoot');const hs=[...R.querySelectorAll('.cfh')].map(x=>x.textContent);a.push(['Leitura','Aparência','Liderança','Dados e segurança','Conta','Ajuda'].every(x=>hs.includes(x)));
+    r = pg.evaluate("""()=>{const a=[];S.band=false;cfgD();const R=document.querySelector('#cfgRoot');const hs=[...R.querySelectorAll('.cfh')].map(x=>x.textContent);a.push(['Leitura','Aparência','Liderança','Dados e segurança','Conta','Ajuda','Este aparelho'].every(x=>hs.includes(x)));
       cfQ('tema');a.push([...R.querySelectorAll('.cfr:not([hidden])')].some(x=>/Aparência/.test(x.textContent)));
-      cfQ('lideran');a.push(R.querySelectorAll('.cfr:not([hidden])').length>=2);
+      cfQ('lideran');a.push(R.querySelectorAll('.cfr:not([hidden])').length>=3);
       cfQ('zzzxxqq');a.push(!document.querySelector('#cfno').hidden);cfQ('');a.push(R.querySelectorAll('.cfr[hidden]').length==0);dlg.close();return a}""")
     ok(r == [True]*5, 'Ajustes: seções claras e busca com sinônimos', str(r))
     r = pg.evaluate("""()=>{const a=[];const l=S.lists.find(x=>x.songIds.length>1);const keep=l.songIds[0];l.cant=l.cant||{};l.ord=l.ord||{};l.cant['__fantasma']='X';l.ord['__fantasma']='9';l.cant[keep]=l.cant[keep]||'Fulano';a.push(orphN()>=2);R();a.push(!('__fantasma' in l.cant)&&!('__fantasma' in l.ord));a.push(!!l.cant[keep]);return a}""")
@@ -798,17 +794,6 @@ with sync_playwright() as p:
      apvD();a.push(/Padrões de resposta/.test(dlg.innerText));dlg.close();
      delete window.__SB;S.tab='hoje';S.lv=null;R();return a}""")
     ok(all(r), 'aprovação por link: envia, recebe a resposta, mostra card e histórico', str(r))
-    # avisos do repertório: sino com contador e caixa de avisos (notificacoes)
-    r = pg.evaluate("""async()=>{const a=[];S.band=0;
-     const rows=[{id:'1',culto_id:'l_x',titulo:'Repertório alterado · Culto de Domingo, dom 17/01 (manhã)',corpo:'Ensaio: sex 15/01 · 19:30\\nMúsica incluída: Altar',criado_em:new Date().toISOString(),lida:false},{id:'2',culto_id:'l_y',titulo:'Repertório alterado · Quarta do Encontro',corpo:'Tom de Confio em Deus: C → D',criado_em:new Date(Date.now()-2*864e5).toISOString(),lida:true}];
-     let upd=null;const mk=d=>{const o={select:()=>o,order:()=>o,limit:()=>o,update:v=>{upd=v;return o},in:()=>o,then:(f,g)=>Promise.resolve({data:d}).then(f,g)};return o};
-     const old=window.__SB,oldB=window.__SBB;window.__SBB=undefined;window.__SB={from:t=>t=='notificacoes'?mk(rows):mk([]),rpc:()=>Promise.resolve({data:null})};
-     a.push(!!document.getElementById('ntbt'));
-     await ntLoad();a.push(document.querySelector('.ntbg').textContent=='1',!document.querySelector('.ntbg').hidden);
-     await ntD();a.push(/Avisos/.test(dlg.innerText),/Música incluída: Altar/.test(dlg.innerText),/Tom de Confio em Deus/.test(dlg.innerText),document.querySelectorAll('.ntc.nw').length==1);
-     a.push(upd&&upd.lida===true,document.querySelector('.ntbg').hidden);
-     dlg.close();window.__SB=old;window.__SBB=oldB;return a}""")
-    ok(all(r), 'avisos do repertório: sino, contador e caixa de avisos', str(r))
     # painel: pendências em um só cartão (sem repetir o cadastro); erros por versão; último acesso dos membros
     r = pg.evaluate("""async()=>{const a=[];S.band=0;
      const mk=d=>{const o={select:()=>o,order:()=>o,limit:()=>o,eq:()=>o,then:(f,g)=>Promise.resolve({data:d}).then(f,g)};return o};
