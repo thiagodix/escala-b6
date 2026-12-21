@@ -2027,7 +2027,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='21/12/2026 · 491';
+const VER='21/12/2026 · 492';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3478,3 +3478,46 @@ function ntQuando(t){const d=new Date(t),T=new Date(),h=d.toLocaleTimeString('pt
 function ntR(){const e=$('#ntl');if(!e)return;const L=NT.l;e.innerHTML=L.length?L.map(x=>`<div class="ntc${x._nw?' nw':''}"><b>${esc(x.titulo)}</b><small class="mut">${esc(ntQuando(x.criado_em))}</small><p>${esc(x.corpo).replace(/\n/g,'<br>')}</p></div>`).join(''):`<p class="mut">Nenhum aviso por enquanto. Quando o repertório de um culto seu mudar (música, ensaio, tom, versão, mapa vocal ou voz principal), o aviso aparece aqui, uns 10 minutos depois da última alteração.</p>`}
 async function ntD(){dlg.innerHTML=`<h2>Avisos</h2><div id="ntl"><p class="mut">Carregando…</p></div><div class="ac"><button class="sm" onclick="dlg.close()">Fechar</button></div>`;dlg.showModal();await ntLoad();NT.l.forEach(x=>{x._nw=!x.lida});ntR();const ids=NT.l.filter(x=>!x.lida).map(x=>x.id);if(ids.length){try{const c=FVC();const r=await c.from('notificacoes').update({lida:true}).in('id',ids);if(!r.error){NT.l.forEach(x=>{x.lida=true});ntBadge()}}catch(e){}}}
 (()=>{let t=0;const tick=()=>{if(document.hidden||Date.now()-t<30000)return;t=Date.now();ntLoad()};setInterval(tick,60000);document.addEventListener('visibilitychange',tick);setTimeout(tick,3000);setTimeout(tick,12000);if(/#avisos/.test(location.hash))setTimeout(()=>{try{ntD()}catch(e){}},2500)})();
+/* 52 · Novo Fervor (visual): abertura com a chama, Hoje em texto grande sem caixas, navegação calma. Só muda a aparência.
+   Para voltar ao visual antigo: abrir o app com ?classico ou, no console, localStorage.setItem('rep.classico','1'). */
+const NFX=(()=>{try{return !/[?&]classico\b/.test(location.search)&&localStorage.getItem('rep.classico')!=='1'}catch(e){return true}})();
+if(NFX){try{document.body.classList.add('nfx');const st=document.createElement('style');st.textContent=`
+body.nfx{background:#05080F}
+body.nfx::before{content:'';position:fixed;left:-120px;top:-160px;width:560px;height:560px;background:radial-gradient(closest-side,rgba(0,205,211,.20),rgba(0,205,211,0));pointer-events:none;z-index:0}
+body.nfx header,body.nfx #m{position:relative;z-index:1}
+body.nfx .hj .hje{display:none}
+body.nfx .hj .hjh{display:block;font-size:15px;font-weight:500;color:#A8B0BF;letter-spacing:0;margin:14px 0 0}
+body.nfx .hj .hjc.hjhero{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important;gap:6px;overflow:visible}
+body.nfx .hj .hjtag{order:-1;font-size:12px;letter-spacing:.14em;color:#8F98A8}
+body.nfx .hj .hjtag b{color:#00CDD3;font-weight:600}
+body.nfx .hj .hjti{font-family:Montserrat,-apple-system,system-ui,sans-serif;font-weight:800;font-size:clamp(40px,13vw,62px);line-height:.98;letter-spacing:-.025em;margin:6px 0 0}
+body.nfx .hj .hjsub{margin:10px 0 0;font-size:17px;color:#C9D0DC}
+body.nfx .hj .hjg{gap:18px}body.nfx .hj .hjg small{color:#8F98A8}
+body.nfx .hj .hjbar{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important;gap:4px 18px;flex-wrap:wrap;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.nfx .hj .hjbar button{flex:0 0 auto;height:44px;background:none!important;border:0!important;color:#00CDD3;font-weight:600;font-size:16px;padding:0 2px}
+body.nfx .hj .hjbar button.pri{flex:1 1 100%;height:58px;border-radius:18px;background:#00CDD3!important;color:#00262A;font-size:17px;box-shadow:none;margin-bottom:6px}
+body.nfx .hj .tlw{margin-top:22px}
+body.nfx .hj .tls{font-size:12px;letter-spacing:.14em;color:#8F98A8;text-transform:uppercase}
+body.nfx .hj .hjt{font-size:12px;letter-spacing:.14em;color:#8F98A8;font-weight:600;text-transform:uppercase}
+body.nfx .hj .hjs{margin-top:28px}
+body.nfx .hj .hjc:not(.hjhero){background:none;border-radius:0;padding:0}
+body.nfx .hj .hjl{border:0}body.nfx .hj .hjl li{border-bottom:1px solid rgba(255,255,255,.09)}
+body.nfx .hj .hjm{background:none!important;padding:14px 0!important;min-height:60px}
+body.nfx .hj .hjm b{font-size:19px;font-weight:600}
+body.nfx .hj .hjk{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:18px;color:#00CDD3;background:none}
+body.nfx .hj .hjr{padding:6px 0}
+body.nfx .hj .em2{background:none!important;border:0!important;padding:6px 0 0!important;text-align:left;align-items:flex-start}
+body.nfx .hj .em2 svg{display:none}
+body.nfx .hj .em2 b{font-size:19px;font-weight:600;display:block}
+body.nfx .hj .em2 p{margin:6px 0 0;color:#A8B0BF;font-size:15px}
+body.nfx.tbon #tbb{background:rgba(5,8,15,.94);border-top:1px solid rgba(255,255,255,.09)}
+body.nfx #tbb button{font-size:.78rem;background:none!important;position:relative}
+body.nfx #tbb button.on{color:#F5F7FA;font-weight:600}
+body.nfx #tbb button.on::after{content:'';position:absolute;bottom:0;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#00CDD3}
+body.nfx .hj{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+body.nfx .hj .hjr{border:0!important;background:none!important;gap:16px;border-top:1px solid rgba(255,255,255,.09)}
+body.nfx .hj .hjd{background:none!important;width:auto;min-width:48px}
+body.nfx .hj .hjd small{color:#00CDD3;font-weight:600}
+body.nfx .hj .hjx b{font-size:19px}
+`;document.head.appendChild(st)}catch(e){console.warn(e)}}
+else{try{const e=document.getElementById('nfxs');if(e)e.remove()}catch(x){}}

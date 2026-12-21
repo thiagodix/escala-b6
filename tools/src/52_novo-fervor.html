@@ -1,0 +1,43 @@
+/* 52 · Novo Fervor (visual): abertura com a chama, Hoje em texto grande sem caixas, navegação calma. Só muda a aparência.
+   Para voltar ao visual antigo: abrir o app com ?classico ou, no console, localStorage.setItem('rep.classico','1'). */
+const NFX=(()=>{try{return !/[?&]classico\b/.test(location.search)&&localStorage.getItem('rep.classico')!=='1'}catch(e){return true}})();
+if(NFX){try{document.body.classList.add('nfx');const st=document.createElement('style');st.textContent=`
+body.nfx{background:#05080F}
+body.nfx::before{content:'';position:fixed;left:-120px;top:-160px;width:560px;height:560px;background:radial-gradient(closest-side,rgba(0,205,211,.20),rgba(0,205,211,0));pointer-events:none;z-index:0}
+body.nfx header,body.nfx #m{position:relative;z-index:1}
+body.nfx .hj .hje{display:none}
+body.nfx .hj .hjh{display:block;font-size:15px;font-weight:500;color:#A8B0BF;letter-spacing:0;margin:14px 0 0}
+body.nfx .hj .hjc.hjhero{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important;gap:6px;overflow:visible}
+body.nfx .hj .hjtag{order:-1;font-size:12px;letter-spacing:.14em;color:#8F98A8}
+body.nfx .hj .hjtag b{color:#00CDD3;font-weight:600}
+body.nfx .hj .hjti{font-family:Montserrat,-apple-system,system-ui,sans-serif;font-weight:800;font-size:clamp(40px,13vw,62px);line-height:.98;letter-spacing:-.025em;margin:6px 0 0}
+body.nfx .hj .hjsub{margin:10px 0 0;font-size:17px;color:#C9D0DC}
+body.nfx .hj .hjg{gap:18px}body.nfx .hj .hjg small{color:#8F98A8}
+body.nfx .hj .hjbar{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0 0!important;gap:4px 18px;flex-wrap:wrap;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.nfx .hj .hjbar button{flex:0 0 auto;height:44px;background:none!important;border:0!important;color:#00CDD3;font-weight:600;font-size:16px;padding:0 2px}
+body.nfx .hj .hjbar button.pri{flex:1 1 100%;height:58px;border-radius:18px;background:#00CDD3!important;color:#00262A;font-size:17px;box-shadow:none;margin-bottom:6px}
+body.nfx .hj .tlw{margin-top:22px}
+body.nfx .hj .tls{font-size:12px;letter-spacing:.14em;color:#8F98A8;text-transform:uppercase}
+body.nfx .hj .hjt{font-size:12px;letter-spacing:.14em;color:#8F98A8;font-weight:600;text-transform:uppercase}
+body.nfx .hj .hjs{margin-top:28px}
+body.nfx .hj .hjc:not(.hjhero){background:none;border-radius:0;padding:0}
+body.nfx .hj .hjl{border:0}body.nfx .hj .hjl li{border-bottom:1px solid rgba(255,255,255,.09)}
+body.nfx .hj .hjm{background:none!important;padding:14px 0!important;min-height:60px}
+body.nfx .hj .hjm b{font-size:19px;font-weight:600}
+body.nfx .hj .hjk{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:18px;color:#00CDD3;background:none}
+body.nfx .hj .hjr{padding:6px 0}
+body.nfx .hj .em2{background:none!important;border:0!important;padding:6px 0 0!important;text-align:left;align-items:flex-start}
+body.nfx .hj .em2 svg{display:none}
+body.nfx .hj .em2 b{font-size:19px;font-weight:600;display:block}
+body.nfx .hj .em2 p{margin:6px 0 0;color:#A8B0BF;font-size:15px}
+body.nfx.tbon #tbb{background:rgba(5,8,15,.94);border-top:1px solid rgba(255,255,255,.09)}
+body.nfx #tbb button{font-size:.78rem;background:none!important;position:relative}
+body.nfx #tbb button.on{color:#F5F7FA;font-weight:600}
+body.nfx #tbb button.on::after{content:'';position:absolute;bottom:0;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#00CDD3}
+body.nfx .hj{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+body.nfx .hj .hjr{border:0!important;background:none!important;gap:16px;border-top:1px solid rgba(255,255,255,.09)}
+body.nfx .hj .hjd{background:none!important;width:auto;min-width:48px}
+body.nfx .hj .hjd small{color:#00CDD3;font-weight:600}
+body.nfx .hj .hjx b{font-size:19px}
+`;document.head.appendChild(st)}catch(e){console.warn(e)}}
+else{try{const e=document.getElementById('nfxs');if(e)e.remove()}catch(x){}}
