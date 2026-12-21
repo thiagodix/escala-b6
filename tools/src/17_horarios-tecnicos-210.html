@@ -9,7 +9,10 @@ function mm1(){if(S.mig.mm2)return;const T=td();S.lists.forEach(l=>{const k=tecK
 const tmM=h=>{const m=/^\s*(\d{1,2}):(\d{2})/.exec(String(h||''));return m?(+m[1])*60+(+m[2]):null};
 /* horário do culto (não fica salvo: vem do dia da semana, do turno e do local); cada sessão dura 1h30 */
 function cultoH(l){const pl=nz(l.place||'').trim();if(!l.date||(pl!='maua'&&pl!='santo andre'))return[];const wd=new Date(l.date+'T12:00').getDay(),t=nz(l.turno||'');if(wd!=0)return['20:00'];if(/manh/.test(t))return pl=='maua'?['09:00','11:00']:['09:00','11:30'];if(/noite/.test(t))return['18:30'];return[]}
-function tlItems(l){const a=[];if(l.date>=td())cultoH(l).forEach(h=>a.push({k:'cul',t:'Culto',r:h,s:tmM(h)}));if(l.hCrtv)a.push({k:'crtv',t:'Chegada CRTV',r:String(l.hCrtv),s:tmM(l.hCrtv)});if(l.hBanda)a.push({k:'ban',t:'Banda pronta',r:String(l.hBanda),s:tmM(l.hBanda)});if(l.hGain)a.push({k:'gain',t:'Gain / check',r:String(l.hGain),s:tmM(l.hGain)});if(l.passHora||l.passFim)a.push({k:'pas',t:'Passagem de som',r:pasR(l)||('até '+l.passFim),s:tmM(l.passHora),e:tmM(l.passFim)});return a.sort((x,y)=>(x.s==null?1e4:x.s)-(y.s==null?1e4:y.s))}
+function tlItems(l){return tlOver(l)?[]:tlRaw(l)}
+/* culto que já aconteceu: a linha do tempo some da tela */
+function tlOver(l){const T=td();if(!l.date)return false;if(l.date<T)return true;if(l.date>T)return false;const A=tlRaw(l),n=hmN();return A.length>0&&A.every(it=>tlSt(it,0,n)=='done')}
+function tlRaw(l){const a=[];if(l.date>=td())cultoH(l).forEach(h=>a.push({k:'cul',t:'Culto',r:h,s:tmM(h)}));if(l.hCrtv)a.push({k:'crtv',t:'Chegada CRTV',r:String(l.hCrtv),s:tmM(l.hCrtv)});if(l.hBanda)a.push({k:'ban',t:'Banda pronta',r:String(l.hBanda),s:tmM(l.hBanda)});if(l.hGain)a.push({k:'gain',t:'Gain / check',r:String(l.hGain),s:tmM(l.hGain)});if(l.passHora||l.passFim)a.push({k:'pas',t:'Passagem de som',r:pasR(l)||('até '+l.passFim),s:tmM(l.passHora),e:tmM(l.passFim)});return a.sort((x,y)=>(x.s==null?1e4:x.s)-(y.s==null?1e4:y.s))}
 const tlHas=l=>tlItems(l).length>0;
 const tlHm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),tlDur=d=>d>=60?Math.floor(d/60)+' h'+(d%60?' '+d%60+' min':''):d+' min';
 function tlSt(it,d0,n){if(d0>0)return'up';if(d0<0)return'done';if(it.s==null)return'up';const e=it.e!=null&&it.e>it.s?it.e:it.s+(it.k=='pas'?30:it.k=='cul'?90:10);return n<it.s?'up':n<e?'now':'done'}
