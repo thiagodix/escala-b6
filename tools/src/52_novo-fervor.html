@@ -4,6 +4,7 @@ const NFX=(()=>{try{return !/[?&]classico\b/.test(location.search)&&localStorage
 if(NFX){try{document.body.classList.add('nfx');const st=document.createElement('style');st.textContent=`
 body.nfx{background:#05080F}
 body.nfx::before{content:'';position:fixed;left:-120px;top:-160px;width:560px;height:560px;background:radial-gradient(closest-side,rgba(0,205,211,.20),rgba(0,205,211,0));pointer-events:none;z-index:0}
+body.nfx.fs{background:#000}body.nfx.fs::before{display:none}
 body.nfx header,body.nfx #m{position:relative;z-index:1}
 body.nfx .hj .hje{display:none}
 body.nfx .hj .hjh{display:block;font-size:15px;font-weight:500;color:#A8B0BF;letter-spacing:0;margin:14px 0 0}
@@ -34,6 +35,30 @@ body.nfx.tbon #tbb{background:rgba(5,8,15,.94);border-top:1px solid rgba(255,255
 body.nfx #tbb button{font-size:.78rem;background:none!important;position:relative}
 body.nfx #tbb button.on{color:#F5F7FA;font-weight:600}
 body.nfx #tbb button.on::after{content:'';position:absolute;bottom:0;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#00CDD3}
+/* músicas */
+body.nfx .it{background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important}
+body.nfx .it b,body.nfx .it .tt{font-size:18px;font-weight:600}
+body.nfx .lgh{background:rgba(5,8,15,.92)!important;color:#00CDD3;font-weight:700;letter-spacing:.1em}
+body.nfx .lq input,body.nfx .lql input{background:rgba(255,255,255,.07)!important;border:0!important;border-radius:16px;min-height:52px}
+body.nfx .fch{background:rgba(255,255,255,.07)!important;border:0!important;color:#E6E9EF;min-height:38px}
+body.nfx .fch.on{background:#00CDD3!important;color:#00262A;font-weight:600}
+body.nfx .fch.on svg,body.nfx .fch svg{display:none}
+/* repertório aberto */
+body.nfx .lvh{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 0!important}
+body.nfx .nxb{background:none!important;color:#00CDD3!important;padding:0!important;font-size:12px;letter-spacing:.14em;font-weight:600}
+body.nfx .nxd{color:#8F98A8}
+body.nfx .lvh h1{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:clamp(34px,10vw,48px);line-height:1;letter-spacing:-.02em}
+body.nfx .rsm>div{background:none!important;border:0!important;padding:8px 0!important;border-top:1px solid rgba(255,255,255,.09)!important}
+body.nfx .nxs{background:none!important;border:0!important;box-shadow:none!important;padding:8px 0!important}
+body.nfx .nxs b{font-size:12px;letter-spacing:.14em;color:#8F98A8;text-transform:uppercase;font-weight:600}
+body.nfx .nsi{background:none!important;border:0!important;padding:4px 0!important;font-size:15px;color:#C9D0DC;display:block}
+body.nfx .nsi.wa{color:#FFB454}
+body.nfx .lbr .lab{background:none!important;border:0!important;color:#00CDD3;font-weight:600}
+body.nfx .emp{background:none!important;border:0!important}
+body.nfx .nxs{display:flex;flex-direction:column}
+body.nfx header .hb,body.nfx header .nvb{background:none!important;border:0!important}
+body.nfx .bkl{background:none!important;border:0!important;color:#00CDD3;padding-left:0}
+body.nfx .emp,body.nfx .emp *{border-color:transparent!important}
 body.nfx .hj{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
 body.nfx .hj .hjr{border:0!important;background:none!important;gap:16px;border-top:1px solid rgba(255,255,255,.09)}
 body.nfx .hj .hjd{background:none!important;width:auto;min-width:48px}
