@@ -2027,7 +2027,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='21/12/2026 · 493';
+const VER='21/12/2026 · 494';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -3539,6 +3539,21 @@ body.nfx .nxs{display:flex;flex-direction:column}
 body.nfx header .hb,body.nfx header .nvb{background:none!important;border:0!important}
 body.nfx .bkl{background:none!important;border:0!important;color:#00CDD3;padding-left:0}
 body.nfx .emp,body.nfx .emp *{border-color:transparent!important}
+html:has(body.nfx){background:#05080F}
+/* liderança / listas */
+body.nfx .nxc{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:6px 0 14px!important;border-bottom:1px solid rgba(255,255,255,.09)!important}
+body.nfx .nxc.on{border-left:0!important}
+body.nfx .lsh{background:none!important;color:#8F98A8;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+body.nfx .lbg i{background:none!important;color:#FFB454!important;padding:0!important;font-style:normal;font-weight:600}
+body.nfx .lbg i::before{content:'● ';font-size:9px}
+body.nfx .pnd,body.nfx .lpn{background:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.09)!important;border-radius:0!important}
+body.nfx:not(.band) .hj .hje{display:none}
+body.nfx .hj>.hjh:first-child{margin-top:6px}
+@media(min-width:900px){body.nfx #q{display:none!important}}
+body.nfx .mh,body.nfx .mh2{background:none!important;color:#8F98A8;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+body.nfx .pdx{background:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.09)!important;border-radius:0!important;padding:10px 0!important}
+body.nfx .pdc{background:none!important;border:0!important;color:#FFB454;padding:0 14px 0 0!important}
+body.nfx:not(.band) .hj .hjh{display:none}
 body.nfx .hj{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
 body.nfx .hj .hjr{border:0!important;background:none!important;gap:16px;border-top:1px solid rgba(255,255,255,.09)}
 body.nfx .hj .hjd{background:none!important;width:auto;min-width:48px}
