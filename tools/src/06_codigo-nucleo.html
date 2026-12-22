@@ -13,7 +13,30 @@ let S={ql:'',mig:{},songs:[],lists:[],tab:'lists',sel:null,lv:null,ctx:null,q:''
 function load(){load0();S.songs.forEach(splitT);save()}
 function load0(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);if(!d.dd){S.songs=S.songs.filter(s=>!MG[s.id]);S.lists.forEach(l=>l.songIds=[...new Set(l.songIds.map(x=>MG[x]||x))]);save()}return}}catch(e){}S.songs=SEED;S.lists=typeof LISTS0!='undefined'?LISTS0:[];S.fresh=1;save()}
 function save(){if(S.band)return;uShow();try{lsTrack()}catch(e){}lsQ();push();pubQ()}
-let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){if(!window.__lsW){window.__lsW=1;try{errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}}
+let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;gdSalva()}
+/* ===== guarda no aparelho =====
+   - cópia completa: IndexedDB, chave 'snap', junto com SYH (a marca do que já estava na nuvem). As duas andam sempre juntas:
+     é isso que permite saber se um item é edição daqui ou só uma cópia velha.
+   - 'rep.pend' no localStorage: só os itens que ainda não subiram. É pequeno e grava na hora, mesmo fechando o app.
+   - sem IndexedDB, volta ao localStorage; se não couber, apaga a cópia de lá para ela nunca ficar velha. */
+var GD={ok:0,ls:0,mig:0,P:null};
+const gdObj=()=>({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}});
+function gdErr(e){if(!window.__lsW){window.__lsW=1;try{errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}
+function gdLS(){try{localStorage.setItem(KEY,JSON.stringify(gdObj()))}catch(e){try{localStorage.removeItem(KEY)}catch(x){}gdErr(e)}}
+function gdPend(){try{if(!Object.keys(SYH).length)return;const o={};let n=0;const v=(p,x)=>{const k=p+x.id,j=JSON.stringify(x);if(k in sy?sy[k]!==j:syH(j)!==SYH[k]){o[k]={j,b:SYH[k]||''};n++}};S.songs.forEach(x=>v('s_',x));S.lists.forEach(x=>v('l_',x));
+ if(n)localStorage.setItem('rep.pend',JSON.stringify(o));else localStorage.removeItem('rep.pend')}catch(e){gdErr(e)}}
+function gdSalva(){if(S.band||S.bandPrev)return;if(!window.__B6SB)return gdLS();if(!GD.ok||!(S.lists.length||S.songs.length))return;gdPend();if(GD.ls)return gdLS();
+ idbP('snap',Object.assign(gdObj(),{syh:SYH,v:2,t:Date.now()})).then(()=>{if(!GD.mig){GD.mig=1;try{localStorage.removeItem(KEY)}catch(e){}}}).catch(e=>{gdErr(e);GD.ls=1;gdLS()})}
+/* leitura ao abrir: roda uma vez, e a sincronia espera por ela */
+async function gdAbre(){if(!window.__B6SB||S.band){GD.ok=1;return}
+ let d=null;try{d=await Promise.race([idbG('snap'),new Promise((_,no)=>setTimeout(()=>no(new Error('IndexedDB não respondeu')),4000))])}catch(e){GD.ls=1;gdErr(e)}
+ try{let mudou=0;const raw=localStorage.getItem(KEY);
+  if(d&&d.v!==2){try{await idbP('legado',{key:raw,snap:d,t:Date.now()})}catch(e){}}else if(!d&&raw&&!GD.ls){try{await idbP('legado',{key:raw,t:Date.now()})}catch(e){}}
+  if(!S.band&&d&&Array.isArray(d.songs)&&(d.lists||[]).length){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);S.snap=1;mudou=1;
+   if(d.v===2){SYH=d.syh||{};S.fresh=0}else S.fresh=(+localStorage.getItem('rep.lsy')||0)>=(d.t||0)?1:0}
+  let pe=null;try{pe=JSON.parse(localStorage.getItem('rep.pend')||'null')}catch(e){}
+  if(!S.band&&pe)for(const k in pe){try{const o=JSON.parse(pe[k].j),so=k[0]=='s',A=so?S.songs:S.lists;if(!okId(o.id)||k.slice(2)!==o.id||DQ.has(k))continue;const i=A.findIndex(x=>x.id==o.id);if(i>=0)A[i]=o;else A.push(o);if(so)splitT(o);if(pe[k].b)SYH[k]=pe[k].b;else delete SYH[k];S.fresh=0;mudou=1}catch(e){}}
+  GD.ok=1;if(mudou){try{lsInit()}catch(e){}R()}}catch(e){gdErr(e)}GD.ok=1}
 /* grava no aparelho logo depois do toque (não trava a tela); ao sair ou esconder o app, grava na hora */
 function lsQ(){if(LSQ)return;LSQ=setTimeout(lsFlush,350)}
 ['pagehide','visibilitychange','beforeunload'].forEach(e=>addEventListener(e,()=>{if(e!='visibilitychange'||document.visibilityState=='hidden')lsFlush()}));
@@ -55,7 +78,7 @@ async function offAuto(n){try{if(!S.band||!navigator.onLine||OFFRUN)return;const
   if(!f&&it.length){offSt[l.id]={t:Date.now(),urls:it.map(x=>x.url)};offSv()}}
  /* renovação: tira o que não pertence mais a nenhum culto de hoje em diante */
  const vivos=new Set(ls.map(l=>l.id));let mudou=0;Object.keys(offSt).forEach(id=>{if(!vivos.has(id)){delete offSt[id];mudou=1}});
- if(mudou){offSv();const keep=new Set(Object.values(offSt).flatMap(x=>x.urls||[]));try{const d=await idb(),ks=await new Promise((ok,no)=>{const r=d.transaction('m','readonly').objectStore('m').getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});for(const k of ks){if(!keep.has(k)){try{await idbD(k)}catch(e){}if(OU[k]){URL.revokeObjectURL(OU[k]);delete OU[k]}}}}catch(e){}}
+ if(mudou){offSv();const keep=new Set(Object.values(offSt).flatMap(x=>x.urls||[]));try{const d=await idb(),ks=await new Promise((ok,no)=>{const r=d.transaction('m','readonly').objectStore('m').getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});for(const k of ks){if(!keep.has(k)&&!/^(snap|band|legado)$/.test(k)){try{await idbD(k)}catch(e){}if(OU[k]){URL.revokeObjectURL(OU[k]);delete OU[k]}}}}catch(e){}}
  if(novos)R()}catch(e){}finally{OFFRUN=0}}
 const offGo=(f)=>{try{if(S.band&&(f||Date.now()-OFFT>60000))offAuto()}catch(e){}};
 setTimeout(()=>offGo(1),4000);

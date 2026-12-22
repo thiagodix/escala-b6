@@ -13,7 +13,30 @@ let S={ql:'',mig:{},songs:[],lists:[],tab:'lists',sel:null,lv:null,ctx:null,q:''
 function load(){load0();S.songs.forEach(splitT);save()}
 function load0(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.songs){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);if(!d.dd){S.songs=S.songs.filter(s=>!MG[s.id]);S.lists.forEach(l=>l.songIds=[...new Set(l.songIds.map(x=>MG[x]||x))]);save()}return}}catch(e){}S.songs=SEED;S.lists=typeof LISTS0!='undefined'?LISTS0:[];S.fresh=1;save()}
 function save(){if(S.band)return;uShow();try{lsTrack()}catch(e){}lsQ();push();pubQ()}
-let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){if(!window.__lsW){window.__lsW=1;try{errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}}
+let LSQ=0;function lsFlush(){if(!LSQ)return;clearTimeout(LSQ);LSQ=0;gdSalva()}
+/* ===== guarda no aparelho =====
+   - cópia completa: IndexedDB, chave 'snap', junto com SYH (a marca do que já estava na nuvem). As duas andam sempre juntas:
+     é isso que permite saber se um item é edição daqui ou só uma cópia velha.
+   - 'rep.pend' no localStorage: só os itens que ainda não subiram. É pequeno e grava na hora, mesmo fechando o app.
+   - sem IndexedDB, volta ao localStorage; se não couber, apaga a cópia de lá para ela nunca ficar velha. */
+var GD={ok:0,ls:0,mig:0,P:null};
+const gdObj=()=>({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}});
+function gdErr(e){if(!window.__lsW){window.__lsW=1;try{errEnv('cache local: '+(e&&e.name||e),'','cache')}catch(x){}}}
+function gdLS(){try{localStorage.setItem(KEY,JSON.stringify(gdObj()))}catch(e){try{localStorage.removeItem(KEY)}catch(x){}gdErr(e)}}
+function gdPend(){try{if(!Object.keys(SYH).length)return;const o={};let n=0;const v=(p,x)=>{const k=p+x.id,j=JSON.stringify(x);if(k in sy?sy[k]!==j:syH(j)!==SYH[k]){o[k]={j,b:SYH[k]||''};n++}};S.songs.forEach(x=>v('s_',x));S.lists.forEach(x=>v('l_',x));
+ if(n)localStorage.setItem('rep.pend',JSON.stringify(o));else localStorage.removeItem('rep.pend')}catch(e){gdErr(e)}}
+function gdSalva(){if(S.band||S.bandPrev)return;if(!window.__B6SB)return gdLS();if(!GD.ok||!(S.lists.length||S.songs.length))return;gdPend();if(GD.ls)return gdLS();
+ idbP('snap',Object.assign(gdObj(),{syh:SYH,v:2,t:Date.now()})).then(()=>{if(!GD.mig){GD.mig=1;try{localStorage.removeItem(KEY)}catch(e){}}}).catch(e=>{gdErr(e);GD.ls=1;gdLS()})}
+/* leitura ao abrir: roda uma vez, e a sincronia espera por ela */
+async function gdAbre(){if(!window.__B6SB||S.band){GD.ok=1;return}
+ let d=null;try{d=await Promise.race([idbG('snap'),new Promise((_,no)=>setTimeout(()=>no(new Error('IndexedDB não respondeu')),4000))])}catch(e){GD.ls=1;gdErr(e)}
+ try{let mudou=0;const raw=localStorage.getItem(KEY);
+  if(d&&d.v!==2){try{await idbP('legado',{key:raw,snap:d,t:Date.now()})}catch(e){}}else if(!d&&raw&&!GD.ls){try{await idbP('legado',{key:raw,t:Date.now()})}catch(e){}}
+  if(!S.band&&d&&Array.isArray(d.songs)&&(d.lists||[]).length){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);S.snap=1;mudou=1;
+   if(d.v===2){SYH=d.syh||{};S.fresh=0}else S.fresh=(+localStorage.getItem('rep.lsy')||0)>=(d.t||0)?1:0}
+  let pe=null;try{pe=JSON.parse(localStorage.getItem('rep.pend')||'null')}catch(e){}
+  if(!S.band&&pe)for(const k in pe){try{const o=JSON.parse(pe[k].j),so=k[0]=='s',A=so?S.songs:S.lists;if(!okId(o.id)||k.slice(2)!==o.id||DQ.has(k))continue;const i=A.findIndex(x=>x.id==o.id);if(i>=0)A[i]=o;else A.push(o);if(so)splitT(o);if(pe[k].b)SYH[k]=pe[k].b;else delete SYH[k];S.fresh=0;mudou=1}catch(e){}}
+  GD.ok=1;if(mudou){try{lsInit()}catch(e){}R()}}catch(e){gdErr(e)}GD.ok=1}
 /* grava no aparelho logo depois do toque (não trava a tela); ao sair ou esconder o app, grava na hora */
 function lsQ(){if(LSQ)return;LSQ=setTimeout(lsFlush,350)}
 ['pagehide','visibilitychange','beforeunload'].forEach(e=>addEventListener(e,()=>{if(e!='visibilitychange'||document.visibilityState=='hidden')lsFlush()}));
@@ -55,7 +78,7 @@ async function offAuto(n){try{if(!S.band||!navigator.onLine||OFFRUN)return;const
   if(!f&&it.length){offSt[l.id]={t:Date.now(),urls:it.map(x=>x.url)};offSv()}}
  /* renovação: tira o que não pertence mais a nenhum culto de hoje em diante */
  const vivos=new Set(ls.map(l=>l.id));let mudou=0;Object.keys(offSt).forEach(id=>{if(!vivos.has(id)){delete offSt[id];mudou=1}});
- if(mudou){offSv();const keep=new Set(Object.values(offSt).flatMap(x=>x.urls||[]));try{const d=await idb(),ks=await new Promise((ok,no)=>{const r=d.transaction('m','readonly').objectStore('m').getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});for(const k of ks){if(!keep.has(k)){try{await idbD(k)}catch(e){}if(OU[k]){URL.revokeObjectURL(OU[k]);delete OU[k]}}}}catch(e){}}
+ if(mudou){offSv();const keep=new Set(Object.values(offSt).flatMap(x=>x.urls||[]));try{const d=await idb(),ks=await new Promise((ok,no)=>{const r=d.transaction('m','readonly').objectStore('m').getAllKeys();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});for(const k of ks){if(!keep.has(k)&&!/^(snap|band|legado)$/.test(k)){try{await idbD(k)}catch(e){}if(OU[k]){URL.revokeObjectURL(OU[k]);delete OU[k]}}}}catch(e){}}
  if(novos)R()}catch(e){}finally{OFFRUN=0}}
 const offGo=(f)=>{try{if(S.band&&(f||Date.now()-OFFT>60000))offAuto()}catch(e){}};
 setTimeout(()=>offGo(1),4000);
@@ -1176,7 +1199,7 @@ function secD(){const g=k=>{try{return +localStorage.getItem(k)||0}catch(e){retu
  <div class="cfh">Dispositivo</div>
  <div class="ac"><button class="dng" onclick="sairDev()">Apagar dados deste aparelho</button></div>`;if(!dlg.open)dlg.showModal()}
 /* backup */
-function sairDev(){ask('Apagar deste aparelho tudo o que o Escala B6 guardou (repertório, cópia da banda, anotações locais, áudios em cache)?\n\nUse em computadores e celulares compartilhados. Os dados na nuvem não são afetados.',async()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('rep.')).forEach(k=>localStorage.removeItem(k))}catch(e){}try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{sessionStorage.clear()}catch(e){}location.reload()},'Apagar')}
+function sairDev(){ask('Apagar deste aparelho tudo o que o Escala B6 guardou (repertório, cópia da banda, anotações locais, áudios em cache)?\n\nUse em computadores e celulares compartilhados. Os dados na nuvem não são afetados.',async()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('rep.')).forEach(k=>localStorage.removeItem(k))}catch(e){}for(const k of ['snap','legado','band'])try{await idbD(k)}catch(e){}try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}try{sessionStorage.clear()}catch(e){}location.reload()},'Apagar')}
 function bk(){dlg.innerHTML=`<h2>Backup</h2><p class="mut">Versão ${VER}</p><p class="mut">Copie o texto abaixo e guarde. Para restaurar, cole um backup e clique em Restaurar.</p><textarea id="bt" style="width:100%;height:50vh;font-size:.75rem">${esc(JSON.stringify({songs:S.songs,lists:S.lists}))}</textarea><div class="ac"><button onclick="off()">Baixar versão offline</button><button onclick="bkDl()">Baixar arquivo</button><button onclick="$('#bt').select();document.execCommand('copy');bkMark()">Copiar</button><button class="pri" onclick="rs()">Restaurar</button><button class="dng" onclick="sairDev()">Apagar dados deste aparelho</button></div>`;dlg.showModal()}
 function rs(){let d;try{d=JSON.parse($('#bt').value);if(!d||!Array.isArray(d.songs)||!d.songs.length)throw 0}catch(e){say('Backup inválido.');return}
  const c=cleanData(d.songs,d.lists),sk=new Set(S.songs.map(s=>s.id)),lk=new Set(S.lists.map(l=>l.id)),ns=new Set(c.songs.map(s=>s.id)),nl=new Set(c.lists.map(l=>l.id));
@@ -2027,7 +2050,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='21/12/2026 · 496';
+const VER='21/12/2026 · 497';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
@@ -2116,20 +2139,20 @@ async function dbInit(){try{if(!window.claude)return;const u=await claude.use('u
 /* proteção contra perda: guarda a "impressão" do que já subiu para a nuvem; ao abrir, o que mudou neste aparelho e ainda não subiu é mantido (antes, a cópia da nuvem substituía tudo) */
 const syH=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)+'.'+s.length};
 let SYH={};try{SYH=JSON.parse(localStorage.getItem('rep.syh')||'{}')||{}}catch(e){SYH={}}
-function syhSave(){try{const o={};for(const k in sy)o[k]=syH(sy[k]);SYH=o;localStorage.setItem('rep.syh',JSON.stringify(o))}catch(e){}}
+function syhSave(){try{const o={};for(const k in sy)o[k]=syH(sy[k]);SYH=o;lsQ();localStorage.setItem('rep.syh',JSON.stringify(o))}catch(e){}}
 let SYKEPT=0,SYFAIL=0,SYTRY=0,SYPT=0,SYRT=0;
 /* se o envio falhar (internet, login expirado), tenta de novo sozinho e mostra um aviso fixo até conseguir */
 function syRetry(){clearTimeout(SYRT);const w=[5,15,30,60,120][Math.min(SYTRY,4)]*1000;SYTRY++;SYRT=setTimeout(()=>{if(SYP&&DBX)doPush()},w)}
 function syBan(){try{let b=document.getElementById('syb');const on=!S.band&&SYP&&(SYFAIL||(SYPT&&Date.now()-SYPT>20000));if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='syb';b.setAttribute('role','alert');document.body.appendChild(b)}b.innerHTML=`<span><b>Alterações ainda não salvas na nuvem.</b> Elas estão guardadas neste aparelho. Não feche o app até aparecer “Salvo”.</span><button type="button" onclick="SYTRY=0;doPush()">Tentar agora</button>`}catch(e){}}
 setInterval(syBan,5000);
 addEventListener('online',()=>{if(SYP&&DBX){SYTRY=0;doPush()}});
-function syKeep(arr,R,p){if(S.fresh||!Object.keys(SYH).length)return Object.values(R);const out={...R};(arr||[]).forEach(o=>{if(!o||!o.id)return;const k=p+o.id,lj=JSON.stringify(o),h0=SYH[k];if(h0&&syH(lj)==h0)return;if(!h0&&R[o.id])return;if(h0&&R[o.id]&&sy[k]&&syH(sy[k])!=h0){const m=cfx(k,sy[k],lj);if(m)out[o.id]=m;return}out[o.id]=o;SYKEPT++});return Object.values(out)}
+function syKeep(arr,R,p){if(S.fresh||!Object.keys(SYH).length)return Object.values(R);const out={...R};(arr||[]).forEach(o=>{if(!o||!o.id)return;const k=p+o.id,lj=JSON.stringify(o),h0=SYH[k];if(sy[k]===lj)return;if(h0&&syH(lj)==h0)return;if(!h0&&R[o.id])return;if(h0&&R[o.id]&&sy[k]&&syH(sy[k])!=h0){const m=cfx(k,sy[k],lj);if(m)out[o.id]=m;return}out[o.id]=o;SYKEPT++});return Object.values(out)}
 document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState=='hidden'&&SYP&&DBX){clearTimeout(syT);doPush()}}catch(e){}});
-async function pull(){if(S.band)return;const q=await DBX.get(),RS={},RL={},RX={};let RP=null;let RM=null;q.docs.forEach(x=>{if(!x.exists)return;try{const j=x.data().j,o=JSON.parse(j);if(x.id[0]=='s')RS[o.id]=o;else if(x.id[0]=='l')RL[o.id]=o;else if(x.id=='f_mig')RM=o;else if(x.id.startsWith('x_'))RX[x.id]=o;else if(x.id=='f_pal')RP=o;else if(x.id=='f_esp')S.esp=espMerge(S.esp,o);sy[x.id]=j}catch(e){console.warn('Escala B6: documento remoto ignorado por estar corrompido: '+x.id,e)}});
+async function pull(){if(S.band)return;if(!GD.ok&&GD.P)await GD.P;const q=await DBX.get(),RS={},RL={},RX={};let RP=null;let RM=null;q.docs.forEach(x=>{if(!x.exists)return;try{const j=x.data().j,o=JSON.parse(j);if(x.id[0]=='s')RS[o.id]=o;else if(x.id[0]=='l')RL[o.id]=o;else if(x.id=='f_mig')RM=o;else if(x.id.startsWith('x_'))RX[x.id]=o;else if(x.id=='f_pal')RP=o;else if(x.id=='f_esp')S.esp=espMerge(S.esp,o);sy[x.id]=j}catch(e){console.warn('Escala B6: documento remoto ignorado por estar corrompido: '+x.id,e)}});
  let f;try{f=localStorage.getItem('rep.sync')}catch(e){}
  if(Object.keys(RS).length||Object.keys(RL).length){const m=a=>Object.fromEntries(a.map(o=>[o.id,o]));
   if(f||S.fresh){SYKEPT=0;S.songs=syKeep(S.songs,RS,'s_');S.lists=syKeep(S.lists,RL,'l_');if(SYKEPT)setTimeout(()=>toast(SYKEPT==1?'1 alteração deste aparelho que ainda não tinha subido foi enviada agora.':SYKEPT+' alterações deste aparelho que ainda não tinham subido foram enviadas agora.'),800);S.mig=RM||{};S.trash=Object.values(RX)}else{S.songs=Object.values({...m(S.songs),...RS});S.lists=Object.values({...m(S.lists),...RL});S.mig={...S.mig,...(RM||{})};const tm={};(S.trash||[]).forEach(t=>tm[t.key]=t);Object.values(RX).forEach(t=>tm[t.key]=t);S.trash=Object.values(tm)}
-  {S.songs=S.songs.filter(s=>!DQ.has('s_'+s.id));S.lists=S.lists.filter(l=>!DQ.has('l_'+l.id));const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;setTimeout(()=>{try{if(lDedup())R()}catch(e){}},0)}S.fresh=0;window.__FVOK=1;if(RP){if(Array.isArray(RP))S.pals=palClean(RP);else{S.pals=palClean(RP.custom);S.palImg=palImgClean(RP.img)}}trashPurge();S.songs.forEach(splitT);try{rpSync()}catch(e){}runMig();lsInit();if(!S.songs.some(s=>s.id==S.sel))S.sel=null;try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}R()}
+  {S.songs=S.songs.filter(s=>!DQ.has('s_'+s.id));S.lists=S.lists.filter(l=>!DQ.has('l_'+l.id));const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;setTimeout(()=>{try{if(lDedup())R()}catch(e){}},0)}S.fresh=0;window.__FVOK=1;if(RP){if(Array.isArray(RP))S.pals=palClean(RP);else{S.pals=palClean(RP.custom);S.palImg=palImgClean(RP.img)}}trashPurge();S.songs.forEach(splitT);try{rpSync()}catch(e){}runMig();lsInit();if(!S.songs.some(s=>s.id==S.sel))S.sel=null;lsQ();R()}
  await doPush();if(!window.__SYNCOK){window.__SYNCOK=1;pubQ()}}
 function push(){if(!DBX)return;if(!SYP)SYPT=Date.now();SYP=1;clearTimeout(syT);setSt('sincronizando…');syT=setTimeout(doPush,250)}
 /* segurança: exclusões só quando pedidas pelo usuário; conflito entre aparelhos não apaga a edição de ninguém */
@@ -2176,7 +2199,7 @@ async function doPush(){if(S.band||S.bandPrev||!DBX)return;try{const c={};S.song
  for(const k of dk){if(!DQ.has(k)){sk++;continue}await DBX.doc(k).delete();delete sy[k];DQ.delete(k)}
  for(const k of [...DQ])if(!(k in sy)&&!(k in c))DQ.delete(k);dqSave();
  if(sk){console.warn('Escala B6: '+sk+' exclusão(ões) não pedidas foram ignoradas');cntAdd('rep.skip',sk)}if(cf.length)cntAdd('rep.cf',cf.length);
- if(cf.length){try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig}))}catch(e){}R();toast((cf.length==1?'“'+cf[0]+'” foi alterada':cf.length+' itens foram alterados')+' em outro aparelho. Ficou a versão mais nova; a sua está no histórico.')}
+ if(cf.length){lsQ();R();toast((cf.length==1?'“'+cf[0]+'” foi alterada':cf.length+' itens foram alterados')+' em outro aparelho. Ficou a versão mais nova; a sua está no histórico.')}
  try{localStorage.setItem('rep.sync','1');localStorage.setItem('rep.lsy',String(Date.now()))}catch(e){}syhSave();SYP=0;SYFAIL=0;SYTRY=0;syBan();setSt('☁ sincronizado')}catch(e){SYFAIL=1;setSt('⚠ sem sincronia');syRetry();syBan()}}
 
 var dg=0;
@@ -3249,9 +3272,8 @@ function dashAct(){const T=td(),L=S.lists.filter(l=>l.date&&l.date>=T).sort((a,b
  return`<div class="dacw"><h1>Painel</h1>${it.length?`<p class="mut">Precisa de ação</p>${it.join('')}`:`<div class="dact ok"><span><b>${UI.ck} Tudo em dia</b><small>Os próximos cultos estão completos.</small></span></div>`}</div>`}
 {const _v=vDash;vDash=function(){const h=_v.apply(this,arguments);return dashAct()+`<details class="dmore"><summary>Números e histórico</summary>${h}</details>`}}
 
-/* ---- abertura rápida: cópia completa no IndexedDB (o localStorage tem limite de ~5 MB e a base já passou disso) ---- */
-let SNPt=0;{const _s=save;save=function(){const r=_s.apply(this,arguments);try{if(!S.band&&S.lists.length&&window.__B6SB){clearTimeout(SNPt);SNPt=setTimeout(()=>{try{idbP('snap',{songs:S.songs,lists:S.lists,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{},t:Date.now()}).catch(()=>{})}catch(e){}},2000)}}catch(e){}return r}}
-try{if(!S.lists.length&&window.__B6SB&&!S.band)idbG('snap').then(d=>{if(!d||!d.songs||!(d.lists||[]).length||S.lists.length||S.band)return;const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);S.snap=1;R()}).catch(()=>{})}catch(e){}
+/* ---- abertura: lê a cópia completa guardada no aparelho (gdAbre, em 06) ---- */
+GD.P=gdAbre();
 /* Modo palco: a letra se ajusta sozinha para caber na tela, sem rolagem */
 function fsFit(){try{const B=document.body;if(!FS||S.tab!='songs'){B.classList.remove('fsfit','fsmin');return}const h=document.querySelector('.hd'),w=h&&h.closest('[style*="--z"]');if(!w)return;const pp=document.querySelector('.parts');if(!pp||!pp.offsetHeight){B.classList.remove('fsfit','fsmin');w.style.setProperty('--z',String(+S.z||1));return}const bar=document.getElementById('stg'),rs=(bar&&!bar.hidden?bar.offsetHeight:0)+12,ok=()=>w.getBoundingClientRect().bottom<=innerHeight-rs,set=v=>w.style.setProperty('--z',String(v)),hi=+S.z||1;scrollTo(0,0);const scan=()=>{for(let v=hi;v>=.3;v-=.05){set(v);if(ok())return v}return 0};B.classList.remove('fsmin');let a=scan();if(a<.6){B.classList.add('fsmin');const c=scan();if(c>a)a=c;else{B.classList.remove('fsmin');a=scan()}}if(a){set(a);B.classList.add('fsfit')}else{set(Math.max(.7,Math.min(hi,.9)));B.classList.remove('fsfit')}}catch(e){}}
 {const _R2=R;R=function(){const r=_R2.apply(this,arguments);if(FS){fsFit();requestAnimationFrame(fsFit);setTimeout(fsFit,250)}return r}}
@@ -3353,6 +3375,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* fechar janela arrastando a alça para baixo (celular) */
 function fvClose(d){const b=[...d.querySelectorAll('button')].find(x=>/^(Cancelar|Fechar)$/.test((x.textContent||'').trim())&&x.offsetParent!==null);if(b)b.click();else d.close()}
+/* abrir um diálogo que já está aberto só troca o conteúdo (o Safari dava erro, ex.: Juntar duplicadas) */
+{const _sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.open)return;return _sm.call(this)}}
 function fvGrab(d){if(!d||!d.open||d.querySelector(':scope>.fvgrab'))return;const g=document.createElement('div');g.className='fvgrab';g.setAttribute('aria-hidden','true');d.insertBefore(g,d.firstChild);let y0=null,dy=0;
  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);d.style.transition='none'});
  g.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);d.style.transform='translateY('+dy+'px)'});
@@ -3417,7 +3441,7 @@ function syRecv(row){try{
  const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);try{rpSync()}catch(e){}
  const cur=(p=='s_'?S.songs:S.lists).find(x=>x.id==o.id)||nv;
  SYH[k]=syH(JSON.stringify(cur));syhSave();
- try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}
+ lsQ();
  if(unsynced||JSON.stringify(cur)!==j)push();
  try{if((p=='s_'&&typeof D!='undefined'&&D&&D.id==o.id)||(p=='l_'&&typeof P!='undefined'&&P&&P.id==o.id))toast('“'+(o.title||o.name||'Item')+'” foi alterado em outro aparelho enquanto você editava. Ao salvar, a sua versão substitui; a anterior fica no histórico.')}catch(e){}
  if(syBusy())syRender();else R()

@@ -206,6 +206,8 @@ with sync_playwright() as p:
     try: pg2.close()
     except Exception: pass
     c.close()
+    # 2z) nada se perde no aparelho (memória cheia, sem internet, conflito, atualização de versão)
+    sys.path.insert(0, HERE); import guarda; guarda.rodar(b, B, ctx_of, STUB, PUB, ok)
     # 3) painel dos administradores (Supabase simulado)
     lists = [{'id': k, 'j': v['j']} for k, v in PUB.items()]
     DB = {'users': [{'id': 'u1', 'email': 'adm@teste.local', 'password': 'senha123', 'meta': {'pw_ok': True}}], 'admins': [{'user_id': 'u1', 'email': 'adm@teste.local'}],
@@ -226,7 +228,7 @@ with sync_playwright() as p:
      s.cifra='EDICAO QUE O SERVIDOR RECUSOU';save();await doPush();await new Promise(r=>setTimeout(r,300));
      o.push(SYFAIL==1&&SYP==1);o.push(!!document.getElementById('syb'));
      await pull();o.push(S.songs.find(x=>x.id==s.id).cifra=='EDICAO QUE O SERVIDOR RECUSOU');
-     lsFlush();o.push((localStorage.getItem(KEY)||'').includes('EDICAO QUE O SERVIDOR RECUSOU'));
+     lsFlush();o.push((localStorage.getItem('rep.pend')||'').includes('EDICAO QUE O SERVIDOR RECUSOU'));
      DBX.doc=orig;window.__orig=orig;return o}""")
     ok(r == [True, True, True, True], 'sincronia: se o servidor recusa, a edição é mantida, guardada no aparelho e o aviso aparece', str(r))
     try: pg.click('#syb button', timeout=3000)

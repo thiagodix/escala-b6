@@ -18,7 +18,7 @@ function syRecv(row){try{
  const cd=cleanData(S.songs,S.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);try{rpSync()}catch(e){}
  const cur=(p=='s_'?S.songs:S.lists).find(x=>x.id==o.id)||nv;
  SYH[k]=syH(JSON.stringify(cur));syhSave();
- try{localStorage.setItem(KEY,JSON.stringify({songs:S.songs,lists:S.lists,dd:1,mig:S.mig,trash:S.trash||[],pals:S.pals||[],palImg:S.palImg||{},esp:S.esp||{}}))}catch(e){}
+ lsQ();
  if(unsynced||JSON.stringify(cur)!==j)push();
  try{if((p=='s_'&&typeof D!='undefined'&&D&&D.id==o.id)||(p=='l_'&&typeof P!='undefined'&&P&&P.id==o.id))toast('“'+(o.title||o.name||'Item')+'” foi alterado em outro aparelho enquanto você editava. Ao salvar, a sua versão substitui; a anterior fica no histórico.')}catch(e){}
  if(syBusy())syRender();else R()

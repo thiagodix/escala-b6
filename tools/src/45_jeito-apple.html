@@ -34,6 +34,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* fechar janela arrastando a alça para baixo (celular) */
 function fvClose(d){const b=[...d.querySelectorAll('button')].find(x=>/^(Cancelar|Fechar)$/.test((x.textContent||'').trim())&&x.offsetParent!==null);if(b)b.click();else d.close()}
+/* abrir um diálogo que já está aberto só troca o conteúdo (o Safari dava erro, ex.: Juntar duplicadas) */
+{const _sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(this.open)return;return _sm.call(this)}}
 function fvGrab(d){if(!d||!d.open||d.querySelector(':scope>.fvgrab'))return;const g=document.createElement('div');g.className='fvgrab';g.setAttribute('aria-hidden','true');d.insertBefore(g,d.firstChild);let y0=null,dy=0;
  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);d.style.transition='none'});
  g.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);d.style.transform='translateY('+dy+'px)'});
