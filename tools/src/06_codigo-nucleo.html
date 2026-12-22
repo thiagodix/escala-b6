@@ -29,7 +29,7 @@ function gdSalva(){if(S.band||S.bandPrev)return;if(!window.__B6SB)return gdLS();
  idbP('snap',Object.assign(gdObj(),{syh:SYH,v:2,t:Date.now()})).then(()=>{if(!GD.mig){GD.mig=1;try{localStorage.removeItem(KEY)}catch(e){}}}).catch(e=>{gdErr(e);GD.ls=1;gdLS()})}
 /* leitura ao abrir: roda uma vez, e a sincronia espera por ela */
 async function gdAbre(){if(!window.__B6SB||S.band){GD.ok=1;return}
- let d=null;try{d=await Promise.race([idbG('snap'),new Promise((_,no)=>setTimeout(()=>no(new Error('IndexedDB não respondeu')),4000))])}catch(e){GD.ls=1;gdErr(e)}
+ let d=null;try{d=await Promise.race([idbG('snap'),new Promise((_,no)=>setTimeout(()=>no(new Error('IndexedDB não respondeu')),4000))])}catch(e){if(/não respondeu/.test(e&&e.message||'')){GD.lento=1}else{GD.ls=1;gdErr(e)}}
  try{let mudou=0;const raw=localStorage.getItem(KEY);
   if(d&&d.v!==2){try{await idbP('legado',{key:raw,snap:d,t:Date.now()})}catch(e){}}else if(!d&&raw&&!GD.ls){try{await idbP('legado',{key:raw,t:Date.now()})}catch(e){}}
   if(!S.band&&d&&Array.isArray(d.songs)&&(d.lists||[]).length){const cd=cleanData(d.songs,d.lists);S.songs=cd.songs;S.lists=cd.lists;S.songs.forEach(splitT);S.mig=d.mig||{};S.trash=Array.isArray(d.trash)?d.trash:[];S.pals=palClean(d.pals);S.palImg=palImgClean(d.palImg);S.esp=espClean(d.esp);S.snap=1;mudou=1;

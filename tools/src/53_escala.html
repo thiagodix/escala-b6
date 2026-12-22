@@ -1,0 +1,29 @@
+/* 53 · Escala: quem serve em cada um dos próximos cultos, numa tabela só. Usa os dados do repertório (banda, dm) e as
+   respostas de presença (DISP_ALL, só a liderança recebe). Aparece no Painel e em Repertórios › Escala. */
+let ESN='';
+const escL=()=>{const T=td();return S.lists.filter(l=>l.date&&l.date>=T).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8)};
+function escNm(l,k){const n=((l.banda||{})[k]||'').trim();return n&&!isEx(n)?n:''}
+function escSay(){if(!ESN)return'Toque em um nome para ver onde a pessoa está escalada.';const L=escL(),r=[];let nome='';L.forEach(l=>{const f=BR.filter(([k])=>nz(escNm(l,k))==ESN).map(([k,n])=>{nome=escNm(l,k);return n});if(f.length)r.push(fd(l.date).slice(0,5)+' ('+f.join(' e ')+')')});return r.length?`<b>${esc(nome)}</b>: ${esc(r.join(', '))}`:''}
+function escPick(b){const n=b.dataset.n;ESN=ESN==n?'':n;document.querySelectorAll('.esq').forEach(q=>{q.classList.toggle('sel',!!ESN);q.querySelectorAll('.esn').forEach(x=>{const on=!!ESN&&x.dataset.n==ESN;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});const s=q.querySelector('.esqs');if(s)s.innerHTML=escSay()})}
+function escOpen(id){S.lvw='';dsL(id)}
+function escG(tit){const L=escL(),own=!S.band,WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+ if(!L.length)return`<section class="esq">${tit?'<h2>Escala</h2>':''}<p class="mut">Nenhum culto cadastrado pela frente.</p></section>`;
+ const dsp=own&&typeof dispDe=='function'&&!!DISP_ALL,ST={sim:['ok','confirmou'],nao:['no','não pode'],'':['wt','sem resposta']};
+ const cel=(l,k)=>{const n=escNm(l,k);if(!n)return own?`<button type="button" class="esv" onclick="editList('${l.id}');ltG('eq')">Definir</button>`:'<span class="esx">—</span>';
+  const d=dsp?(dispDe(n,l)||{}).status||'':'',s=ST[d]||ST[''],z=nz(n),on=ESN==z;
+  return`<button type="button" class="esn${on?' on':''}" data-n="${esc(z)}" aria-pressed="${on}" onclick="escPick(this)">${dsp?`<i class="${s[0]}" title="${s[1]}"></i>`:''}<span>${esc(n)}</span>${l.dm==k?'<em title="Direção musical">DM</em>':''}${dsp?`<span class="vsh">, ${s[1]}</span>`:''}</button>`};
+ const G=[['Vozes',BR.filter(r=>CT2.includes(r[0]))],['Banda',BR.filter(r=>!CT2.includes(r[0]))]];
+ return`<section class="esq${ESN?' sel':''}">${tit?'<h2>Escala</h2>':''}<p class="esqs" aria-live="polite">${escSay()}</p><div class="esqw" tabindex="0" role="region" aria-label="Escala dos próximos cultos"><table><thead><tr><th scope="col"><span class="vsh">Função</span></th>${L.map(l=>{const d=new Date(l.date+'T12:00');return`<th scope="col"><button type="button" onclick="escOpen('${l.id}')"><b>${WD[d.getDay()]}, ${d.getDate()} ${MS[d.getMonth()]}</b><small>${esc([l.place,l.turno].filter(Boolean).join(' · ')||l.name||'')}</small></button></th>`}).join('')}</tr></thead>${G.map(([g,R])=>`<tbody><tr class="esg0"><th scope="rowgroup" colspan="${L.length+1}"><span>${g}</span></th></tr>${R.map(([k,n])=>`<tr><th scope="row">${esc(n)}</th>${L.map(l=>`<td>${cel(l,k)}</td>`).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>${dsp?'<p class="esql"><span><i class="ok"></i>Confirmou</span><span><i class="wt"></i>Sem resposta</span><span><i class="no"></i>Não pode</span></p>':''}</section>`}
+/* Repertórios › Escala */
+{const _v=vLists;vLists=function(){if(S.lvw!='esc')return _v.apply(this,arguments);
+ return`<div class="wrap mobl" style="grid-template-columns:1fr"><div class="lcl"><div class="lft"><div class="ltb" role="tablist"><button type="button" role="tab" aria-selected="false" class="fch" onclick="S.lvw='';S.fut=1;R()">Próximos</button><button type="button" role="tab" aria-selected="false" class="fch" onclick="S.lvw='';S.fut=2;R()">Passados</button><button type="button" role="tab" aria-selected="true" class="fch on">Escala</button></div></div>${escG(0)}</div></div>`}}
+/* saiu da aba ou abriu um culto: a próxima visita começa na lista */
+{const _r=R;R=function(){if(S.lvw&&(S.tab!='lists'||(MOB()&&S.lvm&&S.lv)))S.lvw='';return _r.apply(this,arguments)}}
+/* Painel: cada pendência abre direto o ponto que resolve */
+{const PT=t=>/música|Pós-Palavra|Ceia|canta/i.test(t)?'mu':/ensaio/i.test(t)?'en':/passagem/i.test(t)?'ev':/paleta/i.test(t)?'pa':'eq';
+dashAct=function(){let ok=0;const L=escL().slice(0,4),h=L.map(l=>{let p=[];try{p=lPend(l)}catch(e){}if(!p.length){ok++;return''}
+  return`<div class="dpc"><button type="button" class="dpt" onclick="dsL('${l.id}')"><b>${esc(fd(l.date).slice(0,5))} · ${esc(l.place||l.name||'')}</b><small>${p.length} ${p.length==1?'pendência':'pendências'}</small></button><div class="pdl">${p.map(t=>`<button type="button" class="pdc" onclick="editList('${l.id}');ltG('${PT(t)}')">${esc(t.charAt(0).toUpperCase()+t.slice(1))}</button>`).join('')}</div></div>`}).join('');
+ return`<div class="dacw"><h1>Painel</h1>${h?`<h2 class="dh2">Precisa de ação</h2>${h}`:`<div class="dact ok"><span><b>${UI.ck} Tudo em dia</b><small>${L.length?'Os próximos cultos estão completos.':'Nenhum culto cadastrado pela frente.'}</small></span></div>`}${typeof pnX=='function'?pnX():''}</div>${escG(1)}`}}
+/* "Fechar" some quando o X já está à vista: dois botões para a mesma coisa */
+(()=>{const f=d=>{try{const x=d.querySelector('.dbar .dx');if(!d.open||!x||!x.offsetParent)return;d.querySelectorAll('.ac>button').forEach(b=>{if((b.textContent||'').replace(/[^\wÀ-ú]/g,'')=='Fechar'&&!b.classList.contains('pri'))b.classList.add('fchx')})}catch(e){}};
+ const mo=new MutationObserver(()=>document.querySelectorAll('dialog[open]').forEach(f));document.querySelectorAll('dialog').forEach(d=>mo.observe(d,{childList:true,subtree:true,attributes:true,attributeFilter:['open']}))})();

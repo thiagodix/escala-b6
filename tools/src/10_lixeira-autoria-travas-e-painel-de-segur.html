@@ -158,6 +158,9 @@ const BR=[['vm','Masculina'],['vf','Feminina'],['so','Soprano'],['co','Contralto
 const TIPOS=[...new Set(EV2.map(e=>e.tipo))].sort((a,b)=>a.localeCompare(b,'pt')),LOCAIS=[...new Set(EV2.map(e=>e.c))].sort();
 const CBM={name:'tipo',place:'c',pregador:'pr',turno:'turno'};
 function cbo(k){const m=new Map();[...EV2.map(e=>e[CBM[k]]),...S.lists.map(l=>l[k])].forEach(v=>{v=(v||'').trim();if(v&&!m.has(nz(v)))m.set(nz(v),v)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'pt'))}
+/* saiu da banda: nada do histórico é apagado nem escondido; só não entra mais sozinho em culto novo nem nas sugestões.
+   A função fica em branco até alguém ser escalado nela 3 vezes depois da saída (aí vira o novo padrão). */
+const SAIU=[{n:'Josué Alonso',de:'2026-12-22'}];function saiu(n){n=nz((n||'').trim());return n?SAIU.find(x=>{const w=x.n.split(/\s+/);return n==nz(x.n)||n==nz(w[0]+' '+w[w.length-1][0]+'.')}):null}
 const EXM=['Gustavo Aragão'];function isEx(n){n=nz((n||'').trim());return!!n&&EXM.some(x=>{const w=x.trim().split(/\s+/);return n==nz(x)||n==nz(w[0]+(w.length>1?' '+w[w.length-1][0]+'.':''))})}
 function cbb(k){const m=new Map();[...EV2.map(e=>k=='vi'?e.vi:(e.tm||{})[k]),...S.lists.map(l=>(l.banda||{})[k])].forEach(v=>{v=(v||'').trim();if(v&&!m.has(nz(v)))m.set(nz(v),v)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'pt'))}
 function bin(k,st){return`<input${st?` style="${st}"`:''} list="db_${k}" autocomplete="off" value="${esc((P.banda||{})[k]||'')}" oninput="(P.banda=P.banda||{})['${k}']=this.value" onchange="slR()"><datalist id="db_${k}">${cbb(k).filter(o=>!isEx(o)).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`}

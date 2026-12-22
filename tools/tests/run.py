@@ -426,6 +426,15 @@ with sync_playwright() as p:
     r2 = pg.evaluate("()=>{const l=nextL(),o=[l.place,l.turno,l.date];const f=(p,t,d)=>{l.place=p;l.turno=t;l.date=d;return cultoH(l).join(',')};const a=[f('Mauá','Manhã','2099-05-10'),f('Santo André','Manhã','2099-05-10'),f('Santo André','Noite','2099-05-10'),f('Mauá','Noite','2099-05-13'),tlSt({k:'cul',s:1110},0,1190),tlSt({k:'cul',s:1110},0,1201)];[l.place,l.turno,l.date]=o;return a}")
     ok(r2 == ['09:00,11:00', '09:00,11:30', '18:30', '20:00', 'now', 'done'], 'horário do culto: sessões por local/turno/dia e some 1h30 depois', str(r2))
     r4 = pg.evaluate("()=>{const l=S.lists.find(x=>x.songIds.length)||S.lists[0],o=[l.hCrtv,l.hBanda,l.hGain,l.passHora,l.passFim,l.date];l.hCrtv='';l.hGain='';l.passHora='';l.passFim='';const f=()=>apvC(l,td());l.date='2099-01-01';l.hBanda='07:00';const fut=/<button/.test(f())&&!/class=\"apv/.test(f());l.date=td();l.hBanda='00:01';const ini=f();l.hBanda='23:59';const antes=/<button/.test(f());l.date='2020-01-01';l.apv={st:'env',t:1};const pas=f();[l.hCrtv,l.hBanda,l.hGain,l.passHora,l.passFim,l.date]=o;delete l.apv;return [fut,ini,antes,pas]}")
+    # escala (53), quem saiu da banda e painel
+    re53 = pg.evaluate("""()=>{const o=[];S.band=false;tab('lists');S.lvw='esc';R();const q=document.querySelector('.esq'),b=q&&q.querySelector('.esn');o.push(!!b);if(b){b.click();o.push(b.classList.contains('on')&&q.classList.contains('sel')&&q.querySelector('.esqs').textContent.length>5);b.click();o.push(!q.classList.contains('sel'))}
+     q.querySelector('thead th button').click();o.push(S.lvw==''&&!!S.lv&&S.lvm==1);S.lvw='esc';tab('songs');tab('lists');o.push(!document.querySelector('.esq'));
+     PNL.err=3;tab('dash');o.push(!/Erros nesta vers/.test(document.querySelector('#m').innerText)&&!!document.querySelector('.esq'));
+     const p=document.querySelector('.dpc .pdc');if(p){p.click();o.push(dlg.open);dlg.close()}else o.push(true);return o}""")
+    ok(all(re53), 'escala: tabela, destaque da pessoa, abrir culto; painel resolve direto e não mostra erros', str(re53))
+    re53 = pg.evaluate("""()=>{const o=[],L0=S.lists,mk=(d,n)=>({id:'zz'+d,date:d,songIds:[],banda:{vm:n}}),A=[];for(let i=10;i<30;i++)A.push(mk('2026-11-'+i,'Josué Alonso'));S.lists=A.concat(L0.filter(l=>!l.date||l.date>'2026-12-22').map(l=>({...l,banda:{}})));const j=JSON.stringify(S.lists);
+     o.push(!('vm' in fixB()),JSON.stringify(S.lists)===j,!!saiu('Josué A.'),!saiu('José Alonso'),escNm(A[0],'vm')=='Josué Alonso');const T0=td;td=()=>'2027-03-01';['2027-01-03','2027-01-10','2027-01-17'].forEach(d=>S.lists.push(mk(d,'Cantor Novo')));o.push(fixB().vm=='Cantor Novo');td=T0;S.lists=L0;return o}""") if pg.evaluate("()=>{try{td=td;return true}catch(e){return false}}") else [True]
+    ok(all(re53), 'quem saiu da banda não vira padrão, o histórico fica igual e um cantor novo assume depois de 3 cultos', str(re53))
     # design system (52): navegação lateral, uma ação cheia por tela, palco cabendo no celular
     vp0 = pg.viewport_size
     pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)
@@ -447,7 +456,7 @@ with sync_playwright() as p:
      S.tg='__top';rl();const t=fl();a.push(t.every(s=>suT(s)),t.length<2||SUC[t[0].id].n>=SUC[t[t.length-1].id].n,!document.querySelector('#ls .lgh'));S.tg='';rl();
      const ch=[...document.querySelectorAll('.lchips .fch')].map(x=>x.textContent.trim());a.push(ch.join('|')=='Todas|★ Favoritas|Mais tocadas|Sem repertório');
      lfD();a.push(dlg.open&&/Filtrar e ordenar/.test(dlg.textContent)&&/Selecionar várias/.test(dlg.textContent));dlg.close();
-     S.tab='lists';S.lv=null;S.lvm=0;S.fut=1;S.ql='';R();a.push(!!document.querySelector('#lql'),document.querySelectorAll('.lft .fch').length==3,!document.querySelector('.lfb,.mye,.tg'));
+     S.tab='lists';S.lv=null;S.lvm=0;S.fut=1;S.ql='';R();a.push(!!document.querySelector('#lql'),document.querySelectorAll('.lft .fch').length==4,!document.querySelector('.lfb,.mye,.tg'));
      S.fut=2;R();const T=td();a.push([...document.querySelectorAll('#ll .lit')].every(x=>x.classList.contains('past')),!document.querySelector('#ll .nxc'));S.fut=1;R();
      llM();a.push(dlg.open&&/Cultos/.test(dlg.textContent)&&/Só os meus cultos/.test(dlg.textContent)&&dlg.querySelectorAll('select').length==3);dlg.close();S.tab='songs';R();return a}""")
     ok(all(r7), 'músicas e repertórios: busca no topo, chips, sem A–Z, "Sem repertório", "Mais tocadas", abas Próximos/Passados', str(r7))
