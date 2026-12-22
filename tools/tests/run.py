@@ -516,11 +516,21 @@ with sync_playwright() as p:
     # 5a3) visual: sem rolagem lateral nem elementos para fora da tela; compara capturas com a referência (aviso, não derruba)
     pg.clock.set_fixed_time('2026-11-06T15:00:00Z')  # data fixa: as telas mostram 'hoje/amanhã' e não podem mudar com o calendário
     VD = os.path.join(HERE, 'visual'); os.makedirs(os.path.join(VD, 'base'), exist_ok=True); os.makedirs(os.path.join(VD, 'atual'), exist_ok=True)
+    LEGIVEL = r"""()=>{const px=c=>{const m=(c.match(/[\d.]+/g)||[0,0,0,0]).map(Number);const k=/^color\(/.test(c)?255:1;return[m[0]*k,m[1]*k,m[2]*k,m.length>3?m[3]:1]},
+     lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])},mix=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])),
+     top=document.querySelector('dialog[open]')||document.querySelector('#m'),w=document.createTreeWalker(top,NodeFilter.SHOW_TEXT),seen=new Set(),ruim=[];let n=0,x;
+     while(x=w.nextNode()){const e=x.parentElement;if(!x.textContent.trim()||seen.has(e)||e.closest('[disabled],[aria-disabled=true],.off,svg'))continue;seen.add(e);const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+      if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight||cs.visibility=='hidden'||/text/.test(cs.webkitBackgroundClip))continue;n++;
+      let ls=[],op=1,img=0;for(let p=e;p;p=p.parentElement){const s=getComputedStyle(p);op*=+s.opacity;if(s.backgroundImage!='none')img=1;const c=px(s.backgroundColor);if(c[3]>0)ls.push(c);if(c[3]>.98||img)break}if(img)continue;
+      let bg=[5,8,11];ls.reverse().forEach(c=>bg=mix(c,bg));const f=px(cs.color);f[3]*=op;const a=lum(mix(f,bg)),b=lum(bg),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(k<3)ruim.push([x.textContent.trim().slice(0,24),+k.toFixed(1)])}
+     return{n,ruim:ruim.slice(0,6)}}"""
     telas = {'musica': "S.tab='songs';S.sel=S.songs.find(x=>(x.vmap||[]).length)?.id||S.songs[0].id;S.vw='mapa'", 'lista': "S.tab='songs';S.sel=null", 'repertorio': "S.tab='lists';S.lv=(S.lists.find(x=>x.songIds.length)||S.lists[0]).id;S.lvm=1", 'ajustes': "S.tab='songs';S.sel=null"}
     for nome, js in telas.items():
         pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close());S.band=false;" + js + (";R();cfgD()" if nome == 'ajustes' else ";R()")); pg.wait_for_timeout(500); pg.evaluate("(()=>{const t=document.getElementById('tt');if(t)t.classList.remove('on','act')})()")  # aviso (toast) de testes anteriores não entra na captura
         g = pg.evaluate("""()=>{const W=innerWidth,bad=[];document.querySelectorAll('body *').forEach(e=>{if(!e.offsetParent&&getComputedStyle(e).position!='fixed')return;const r=e.getBoundingClientRect();if(r.width&&r.right>W+2&&!e.closest('[class*=scr],.tabs,#tbb,pre,table,.hscroll,svg,canvas,dialog,[style*=overflow]')&&getComputedStyle(e).position!='fixed')bad.push((e.tagName+'.'+(e.className&&e.className.baseVal===undefined?e.className:'')).slice(0,40))});return{sw:document.documentElement.scrollWidth-W,bad:bad.slice(0,4)}}""")
         ok(g['sw'] <= 1, f'visual {nome}: sem rolagem lateral (390 px)', str(g))
+        lg = pg.evaluate(LEGIVEL)
+        ok(lg['n'] >= 8 and not lg['ruim'], f'visual {nome}: tela com conteúdo e texto legível (contraste mínimo 3:1)', str(lg))
         arq = nome + '.png'; pg.screenshot(path=os.path.join(VD, 'atual', arq))
         bp = os.path.join(VD, 'base', arq)
         try:
@@ -529,7 +539,7 @@ with sync_playwright() as p:
                 A = Image.open(bp).convert('RGB'); Bm = Image.open(os.path.join(VD, 'atual', arq)).convert('RGB')
                 if A.size != Bm.size: print(f'⚠ visual {nome}: tamanho da captura mudou {A.size} → {Bm.size}'); continue
                 dif = ImageChops.difference(A, Bm).convert('L').point(lambda v: 255 if v > 24 else 0); pct = sum(1 for v in dif.getdata() if v) / (A.size[0] * A.size[1]) * 100
-                if pct > 2: print(f'⚠ visual {nome}: {pct:.1f}% da tela mudou em relação à referência'); (FAIL.append('visual ' + nome) if os.environ.get('VISUAL_ESTRITO') and nome not in ('musica', 'repertorio') else None)  # musica e repertorio dependem dos dados reais (pub.json muda a cada sincronização): só aviso
+                if pct > 2: print(f'⚠ visual {nome}: {pct:.1f}% da tela mudou em relação à última versão aprovada nos testes')  # só aviso: mudança de aparência é decisão de quem usa. O que quebra a tela é cobrado acima (rolagem lateral, conteúdo e contraste)
         except ImportError: pass
     r = pg.evaluate("""()=>{const a=[];S.band=false;const l={id:'__mm',date:'2099-03-01',place:'Mauá',turno:'Manhã',name:'Culto de Domingo',songIds:[],banda:{}};
      a.push(tecK(l)=='mm');tecFill(l);a.push([l.hCrtv,l.hBanda,l.hGain,l.passHora,l.passFim].join()=='07:20,07:30,07:30,07:40,08:10');

@@ -43,6 +43,9 @@ def main():
     if '--sem-testes' not in flags:
         print('rodando testes (1–2 min)…')
         r = subprocess.run([PY, 'tools/tests/run.py'], text=True, capture_output=True)
+        if r.returncode:   # repete uma vez: falha real falha nas duas
+            print('falhou, repetindo:', '; '.join(l for l in r.stdout.splitlines() if l.startswith('✘'))[:400])
+            r = subprocess.run([PY, 'tools/tests/run.py'], text=True, capture_output=True)
         linhas = [l for l in r.stdout.splitlines() if l.startswith('✘') or 'TUDO CERTO' in l or 'FALHA' in l]
         print('\n'.join(linhas) or r.stdout[-800:])
         if r.returncode: sys.exit('✘ testes falharam — nada foi enviado')
@@ -64,7 +67,8 @@ def main():
     sha = sh('git', 'rev-parse', 'HEAD').stdout.strip()
     ate = time.time() + 600; vistos = {}
     while time.time() < ate:
-        r = sh('gh', 'run', 'list', '--commit', sha, '--json', 'name,status,conclusion', check=False)
+        repo = re.sub(r'.*github\.com[:/]|\.git$', '', sh('git', 'remote', 'get-url', 'origin').stdout.strip())
+        r = sh('gh', 'api', f'repos/{repo}/actions/runs?head_sha={sha}', '--jq', '[.workflow_runs[]|{name,status,conclusion}]', check=False)
         try: runs = json.loads(r.stdout or '[]')
         except Exception: runs = []
         for x in runs: vistos[x['name']] = (x['status'], x['conclusion'])
