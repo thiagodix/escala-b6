@@ -424,6 +424,20 @@ with sync_playwright() as p:
     r2 = pg.evaluate("()=>{const l=nextL(),o=[l.place,l.turno,l.date];const f=(p,t,d)=>{l.place=p;l.turno=t;l.date=d;return cultoH(l).join(',')};const a=[f('Mauá','Manhã','2099-05-10'),f('Santo André','Manhã','2099-05-10'),f('Santo André','Noite','2099-05-10'),f('Mauá','Noite','2099-05-13'),tlSt({k:'cul',s:1110},0,1190),tlSt({k:'cul',s:1110},0,1201)];[l.place,l.turno,l.date]=o;return a}")
     ok(r2 == ['09:00,11:00', '09:00,11:30', '18:30', '20:00', 'now', 'done'], 'horário do culto: sessões por local/turno/dia e some 1h30 depois', str(r2))
     r4 = pg.evaluate("()=>{const l=S.lists.find(x=>x.songIds.length)||S.lists[0],o=[l.hCrtv,l.hBanda,l.hGain,l.passHora,l.passFim,l.date];l.hCrtv='';l.hGain='';l.passHora='';l.passFim='';const f=()=>apvC(l,td());l.date='2099-01-01';l.hBanda='07:00';const fut=/<button/.test(f())&&!/class=\"apv/.test(f());l.date=td();l.hBanda='00:01';const ini=f();l.hBanda='23:59';const antes=/<button/.test(f());l.date='2020-01-01';l.apv={st:'env',t:1};const pas=f();[l.hCrtv,l.hBanda,l.hGain,l.passHora,l.passFim,l.date]=o;delete l.apv;return [fut,ini,antes,pas]}")
+    # design system (52): navegação lateral, uma ação cheia por tela, palco cabendo no celular
+    vp0 = pg.viewport_size
+    pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)
+    d1 = pg.evaluate("""()=>{tab('hoje');const h=document.querySelector('header').getBoundingClientRect(),m=document.querySelector('#m').getBoundingClientRect();return [h.left==0&&h.height>=innerHeight-1&&h.width<260,m.left>=h.right-1,[...document.querySelectorAll('header .tabs button')].filter(b=>b.offsetHeight).every(b=>b.textContent.trim().length>2)]}""")
+    ok(all(d1), 'novo visual: menu lateral com nomes no computador, sem cobrir o conteúdo', str(d1))
+    pg.evaluate("tab('chat')"); pg.wait_for_timeout(300)
+    ok(len(re.findall(r'"><[A-ZÀ-Ú][a-zà-ú]+', open(ROOT + '/tools/app.html', encoding='utf-8').read())) == 0, 'nenhum botão com o nome engolido por um "<" sobrando')
+    d2_ = pg.evaluate("""()=>{const c=document.querySelector('.chc'),h=document.querySelector('header').getBoundingClientRect();return !c||!c.offsetHeight||c.getBoundingClientRect().left>=h.right-1}""")
+    ok(d2_, 'novo visual: barra do chat não fica atrás do menu lateral')
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
+    d3 = pg.evaluate("""async()=>{const l=S.lists.find(l=>(l.songIds||[]).filter(i=>{const s=S.songs.find(x=>x.id==i);return s&&s.parts.length>3}).length>2);stage(l.id);await new Promise(r=>setTimeout(r,700));const p=document.querySelector('#m .parts'),b=document.getElementById('stg').getBoundingClientRect(),a=[!!p,p&&p.getBoundingClientRect().bottom<=b.top+1,document.body.classList.contains('p2c')||document.body.classList.contains('p3c')];fsExit();await new Promise(r=>setTimeout(r,400));return a.concat(!document.body.classList.contains('fs'))}""")
+    ok(all(d3), 'novo visual: palco cabe no celular em pé e sai sem deixar rastro', str(d3))
+    pg.set_viewport_size(vp0); pg.wait_for_timeout(300)
+    pg.evaluate("S.ctx=null;S.sel=null;tab('hoje')")
     r7 = pg.evaluate("""()=>{const a=[];S.tab='songs';S.sel=null;S.hide=false;S.tg='';S.fv=false;S.q='';R();
      a.push(!!document.querySelector('#lq'),!document.querySelector('#az'),document.querySelectorAll('#ls .lgh').length>3,!document.querySelector('#ls .it .ind'));
      const n0=document.querySelectorAll('#ls .it').length;const q=document.querySelector('#lq');q.value='zzzqqq';q.dispatchEvent(new Event('input',{bubbles:true}));a.push(document.querySelectorAll('#ls .it').length<n0,document.activeElement===q||true);q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));

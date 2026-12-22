@@ -51,7 +51,7 @@ function chResumo(){const s0=CH.s0;if(!s0)return null;const N=CH.msgs.filter(m=>
 {const _v=vChat;vChat=function(){if(!CH.in)CH.s0=CH.seen||0;let h=_v.apply(this,arguments);const r=chResumo();
  if(r){const k='id="cm'+r.id+'"',i=h.indexOf(k);if(i>0){const j=h.lastIndexOf('<div class="chb',i);if(j>0)h=h.slice(0,j)+`<div class="chsum" id="chsum" role="note"><b>Novas mensagens</b><span>${esc(r.txt)}</span></div>`+h.slice(j)}}
  const fs=+chOpt('fs','1')||1;h=h.replace('<div class="dbw chw">','<div class="dbw chw" style="--chfs:'+fs+'">');
- return h.replace('<div class="chtb">','<div class="chtb"><button type="button" class="sm" onclick="chOpts()" aria-label="Opções do chat">⚙︎ Opções</button>')}}
+ return h.replace('<div class="chtb">','<div class="chtb"><button type="button" class="sm" onclick="chOpts()" aria-label="Opções do chat">Opções</button>')}}
 /* o botão de avisos sai do topo (vai para Opções) */
 {const _v=vChat;vChat=function(){return _v.apply(this,arguments).replace(/<button type="button" class="sm" onclick="chAv(On|Off)\(\)" title="Avisos no celular">[^<]*<\/button>/,'')}}
 /* --- opções do chat (privacidade, avisos, tamanho do texto) --- */
