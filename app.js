@@ -1048,7 +1048,7 @@ function lm(i){P.songIds.splice(i,1);pkR();slR()}
 function setKey(id,v){const s=S.songs.find(x=>x.id==id),nk=v+(pk((P.keys||{})[id]||s.key).min?'m':'');P.keys=P.keys||{};if(nk==s.key)delete P.keys[id];else P.keys[id]=nk;slR()}
 function tgC(id,n){P.cant=P.cant||{};const a=(P.cant[id]||'').split('+').map(x=>x.trim()).filter(Boolean),i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);P.cant[id]=a.join(' + ');if(i<0&&a.length==1&&!(P.keys||{})[id]){const g=tkSug(id,n),s=S.songs.find(x=>x.id==id);if(g&&s&&pk(g).pc!=pk(s.key).pc){setKeyF(id,g);toast('Tom de '+n+': '+fk(g));return}}slR()}
 function setKeyF(id,k){const s=S.songs.find(x=>x.id==id);P.keys=P.keys||{};if(!s)return;if(pk(k).pc==pk(s.key).pc&&pk(k).min==pk(s.key).min)delete P.keys[id];else P.keys[id]=k;slR()}
-function tkStats(id){const m={};S.lists.forEach(l=>{if(!l.songIds.includes(id)||(P&&l.id==P.id))return;const s=S.songs.find(x=>x.id==id);if(!s)return;const k=(l.keys||{})[id]||s.key;((l.cant||{})[id]||'').split('+').map(x=>x.trim()).filter(Boolean).forEach(n=>{const z=nz(n);m[z]=m[z]||{n,k:{}};m[z].k[k]=(m[z].k[k]||0)+1})});return m}
+function tkStats(id){const m={};S.lists.forEach(l=>{if(!l.songIds.includes(id)||(P&&l.id==P.id))return;const s=S.songs.find(x=>x.id==id);if(!s)return;const k=(l.keys||{})[id]||s.key;((l.cant||{})[id]||'').split('+').map(nmC).filter(Boolean).forEach(n=>{const z=nz(n);m[z]=m[z]||{n,k:{}};m[z].k[k]=(m[z].k[k]||0)+1})});return m}
 function tkSug(id,n){const s=S.songs.find(x=>x.id==id);if(s&&s.tk){const e=Object.keys(s.tk).find(x=>nz(x)==nz(n));if(e)return s.tk[e]}const o=tkStats(id)[nz(n)];if(!o)return'';return Object.entries(o.k).sort((a,b)=>b[1]-a[1])[0][0]}
 (function(){let src=null,tgt=null;const clr=()=>document.querySelectorAll('#sl li').forEach(x=>x.classList.remove('dgo','dgs'));
 document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.dh2');const li=h&&h.closest('#sl li');if(!li)return;e.preventDefault();src=li;tgt=null;li.classList.add('dgs')});
@@ -1322,6 +1322,11 @@ function cbo(k){const m=new Map();[...EV2.map(e=>e[CBM[k]]),...S.lists.map(l=>l[
 /* saiu da banda: nada do histórico é apagado nem escondido; só não entra mais sozinho em culto novo nem nas sugestões.
    A função fica em branco até alguém ser escalado nela 3 vezes depois da saída (aí vira o novo padrão). */
 const SAIU=[{n:'Josué Alonso',de:'2026-12-22'}];function saiu(n){n=nz((n||'').trim());return n?SAIU.find(x=>{const w=x.n.split(/\s+/);return n==nz(x.n)||n==nz(w[0]+' '+w[w.length-1][0]+'.')}):null}
+/* nome curto ("Josué A.") = nome completo ("Josué Alonso"), quando só existe uma pessoa que combina. Só para contar e sugerir: não altera os cultos. */
+let NMC={L:null,m:{}};function nmC(n){n=String(n||'').trim();if(!/^\S+\s+\S\.$/.test(n))return n;
+ if(NMC.L!==S.lists||NMC.n!==S.lists.length){const F=new Set(),m={};S.lists.forEach(l=>{Object.values(l.banda||{}).forEach(v=>F.add(String(v||'').trim()));Object.values(l.cant||{}).forEach(v=>String(v||'').split('+').forEach(x=>F.add(x.trim())))});
+  F.forEach(x=>{const w=x.split(/\s+/);if(w.length<2||/^\(/.test(w[1])||/^\S\.$/.test(w[w.length-1]))return;const k=nz(w[0]+' '+w[w.length-1][0]+'.');(m[k]=m[k]||new Set()).add(x)});NMC={L:S.lists,n:S.lists.length,m}}
+ const c=NMC.m[nz(n)];return c&&c.size==1?[...c][0]:n}
 const EXM=['Gustavo Aragão'];function isEx(n){n=nz((n||'').trim());return!!n&&EXM.some(x=>{const w=x.trim().split(/\s+/);return n==nz(x)||n==nz(w[0]+(w.length>1?' '+w[w.length-1][0]+'.':''))})}
 function cbb(k){const m=new Map();[...EV2.map(e=>k=='vi'?e.vi:(e.tm||{})[k]),...S.lists.map(l=>(l.banda||{})[k])].forEach(v=>{v=(v||'').trim();if(v&&!m.has(nz(v)))m.set(nz(v),v)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'pt'))}
 function bin(k,st){return`<input${st?` style="${st}"`:''} list="db_${k}" autocomplete="off" value="${esc((P.banda||{})[k]||'')}" oninput="(P.banda=P.banda||{})['${k}']=this.value" onchange="slR()"><datalist id="db_${k}">${cbb(k).filter(o=>!isEx(o)).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`}
@@ -1779,7 +1784,7 @@ function dashDec(c){const{SM,T,ALL,L,st,sAll,cnt,pos,slots,cat}=c,DD=(d,n)=>{con
  if(pos[0]&&pos[0].n>=5&&pc(pos[0].V,pos[0].n)>=70)tip('i',`${pc(pos[0].V,pos[0].n)}% das aberturas são verticais. Começar com uma horizontal costuma ajudar a congregação a entrar no louvor.`,'');
  if(cnt['']&&slots&&pc(cnt[''],slots)>=10)tip('i',`${pc(cnt[''],slots)}% das músicas tocadas estão sem etiqueta Vertical ou Horizontal. Etiquetar melhora as sugestões.`,'');
  // ministração
- const mi={},md={};let mt=0,sn=0,se=0;L.forEach(l=>{const ids=l.songIds.filter(i=>SM[i]);ids.forEach(i=>{const v=((l.cant||{})[i]||'').trim();sn++;if(!v){se++;return}const ns=v.split('+').map(x=>x.trim()).filter(Boolean);ns.forEach(n=>{mi[n]=(mi[n]||0)+1;mt++;const o=md[n]=md[n]||{so:0,du:0,cu:new Set(),ab:0};ns.length>1?o.du++:o.so++;o.cu.add(l.id);if(i==l1st(l,SM))o.ab++})})});const MI=Object.entries(mi).sort((a,b)=>b[1]-a[1]);
+ const mi={},md={};let mt=0,sn=0,se=0;L.forEach(l=>{const ids=l.songIds.filter(i=>SM[i]);ids.forEach(i=>{const v=((l.cant||{})[i]||'').trim();sn++;if(!v){se++;return}const ns=[...new Set(v.split('+').map(nmC).filter(Boolean))];ns.forEach(n=>{mi[n]=(mi[n]||0)+1;mt++;const o=md[n]=md[n]||{so:0,du:0,cu:new Set(),ab:0};ns.length>1?o.du++:o.so++;o.cu.add(l.id);if(i==l1st(l,SM))o.ab++})})});const MI=Object.entries(mi).sort((a,b)=>b[1]-a[1]);
  if(sn>=10&&se/sn>=.25)tip('i',`${pc(se,sn)}% das músicas do período estão sem "quem canta". Preencher deixa este painel e as sugestões de tom mais precisos.`,'');
  if(MI.length>=2&&mt>=10&&MI[0][1]/mt>=.65)tip('i',`${esc(MI[0][0])} conduziu ${pc(MI[0][1],mt)}% das músicas do período. Distribuir mais a ministração dá espaço às outras vozes.`,'');
  // novas músicas
@@ -2054,7 +2059,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='22/12/2026 · 498';
+const VER='23/12/2026 · 499';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');

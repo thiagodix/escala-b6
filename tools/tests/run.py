@@ -435,6 +435,10 @@ with sync_playwright() as p:
     re53 = pg.evaluate("""()=>{const o=[],L0=S.lists,mk=(d,n)=>({id:'zz'+d,date:d,songIds:[],banda:{vm:n}}),A=[];for(let i=10;i<30;i++)A.push(mk('2026-11-'+i,'Josué Alonso'));S.lists=A.concat(L0.filter(l=>!l.date||l.date>'2026-12-22').map(l=>({...l,banda:{}})));const j=JSON.stringify(S.lists);
      o.push(!('vm' in fixB()),JSON.stringify(S.lists)===j,!!saiu('Josué A.'),!saiu('José Alonso'),escNm(A[0],'vm')=='Josué Alonso');const T0=td;td=()=>'2027-03-01';['2027-01-03','2027-01-10','2027-01-17'].forEach(d=>S.lists.push(mk(d,'Cantor Novo')));o.push(fixB().vm=='Cantor Novo');td=T0;S.lists=L0;return o}""") if pg.evaluate("()=>{try{td=td;return true}catch(e){return false}}") else [True]
     ok(all(re53), 'quem saiu da banda não vira padrão, o histórico fica igual e um cantor novo assume depois de 3 cultos', str(re53))
+    re54 = pg.evaluate("""()=>{const L0=S.lists,b0=S.band,d0=S.dp,l0=S.dl,ids=S.songs.slice(0,4).map(s=>s.id),o=[];S.band=false;S.dp='12';S.dl='';const m=(d,c)=>({id:'nm'+d,date:d,place:'Mauá',songIds:ids,banda:{vm:'Josué Alonso',vf:'Manu Bertolino'},cant:{[ids[0]]:c[0],[ids[1]]:c[1]}});
+     const y=new Date(Date.now()-5*864e5).toISOString().slice(0,10),z=new Date(Date.now()-12*864e5).toISOString().slice(0,10);S.lists=[m(y,['Josué Alonso','Manu Bertolino']),m(z,['Josué A.','Manu B. + Josué A.'])];const j=JSON.stringify(S.lists);tab('dash');const n=[...document.querySelectorAll('.dmi span')].map(x=>x.textContent);
+     o.push(n.length==2&&n.includes('Josué Alonso')&&n.includes('Manu Bertolino'),JSON.stringify(S.lists)==j,nmC('Dany Andrade (B1)')=='Dany Andrade (B1)');S.lists=S.lists.concat([{id:'k',date:y,songIds:[],banda:{bx:'Josué Almeida'}}]);o.push(nmC('Josué A.')=='Josué A.',nmC('Manu B.')=='Manu Bertolino');S.lists=L0;S.band=b0;S.dp=d0;S.dl=l0;tab('dash');return o}""")
+    ok(all(re54), 'painel: nome curto e completo contam como a mesma pessoa, sem alterar os cultos', str(re54))
     # design system (52): navegação lateral, uma ação cheia por tela, palco cabendo no celular
     vp0 = pg.viewport_size
     pg.set_viewport_size({'width': 1280, 'height': 800}); pg.wait_for_timeout(300)

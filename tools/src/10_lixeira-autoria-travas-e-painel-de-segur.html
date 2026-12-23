@@ -161,6 +161,11 @@ function cbo(k){const m=new Map();[...EV2.map(e=>e[CBM[k]]),...S.lists.map(l=>l[
 /* saiu da banda: nada do histórico é apagado nem escondido; só não entra mais sozinho em culto novo nem nas sugestões.
    A função fica em branco até alguém ser escalado nela 3 vezes depois da saída (aí vira o novo padrão). */
 const SAIU=[{n:'Josué Alonso',de:'2026-12-22'}];function saiu(n){n=nz((n||'').trim());return n?SAIU.find(x=>{const w=x.n.split(/\s+/);return n==nz(x.n)||n==nz(w[0]+' '+w[w.length-1][0]+'.')}):null}
+/* nome curto ("Josué A.") = nome completo ("Josué Alonso"), quando só existe uma pessoa que combina. Só para contar e sugerir: não altera os cultos. */
+let NMC={L:null,m:{}};function nmC(n){n=String(n||'').trim();if(!/^\S+\s+\S\.$/.test(n))return n;
+ if(NMC.L!==S.lists||NMC.n!==S.lists.length){const F=new Set(),m={};S.lists.forEach(l=>{Object.values(l.banda||{}).forEach(v=>F.add(String(v||'').trim()));Object.values(l.cant||{}).forEach(v=>String(v||'').split('+').forEach(x=>F.add(x.trim())))});
+  F.forEach(x=>{const w=x.split(/\s+/);if(w.length<2||/^\(/.test(w[1])||/^\S\.$/.test(w[w.length-1]))return;const k=nz(w[0]+' '+w[w.length-1][0]+'.');(m[k]=m[k]||new Set()).add(x)});NMC={L:S.lists,n:S.lists.length,m}}
+ const c=NMC.m[nz(n)];return c&&c.size==1?[...c][0]:n}
 const EXM=['Gustavo Aragão'];function isEx(n){n=nz((n||'').trim());return!!n&&EXM.some(x=>{const w=x.trim().split(/\s+/);return n==nz(x)||n==nz(w[0]+(w.length>1?' '+w[w.length-1][0]+'.':''))})}
 function cbb(k){const m=new Map();[...EV2.map(e=>k=='vi'?e.vi:(e.tm||{})[k]),...S.lists.map(l=>(l.banda||{})[k])].forEach(v=>{v=(v||'').trim();if(v&&!m.has(nz(v)))m.set(nz(v),v)});return[...m.values()].sort((a,b)=>a.localeCompare(b,'pt'))}
 function bin(k,st){return`<input${st?` style="${st}"`:''} list="db_${k}" autocomplete="off" value="${esc((P.banda||{})[k]||'')}" oninput="(P.banda=P.banda||{})['${k}']=this.value" onchange="slR()"><datalist id="db_${k}">${cbb(k).filter(o=>!isEx(o)).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`}

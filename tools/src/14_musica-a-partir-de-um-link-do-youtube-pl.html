@@ -117,7 +117,7 @@ function dashDec(c){const{SM,T,ALL,L,st,sAll,cnt,pos,slots,cat}=c,DD=(d,n)=>{con
  if(pos[0]&&pos[0].n>=5&&pc(pos[0].V,pos[0].n)>=70)tip('i',`${pc(pos[0].V,pos[0].n)}% das aberturas são verticais. Começar com uma horizontal costuma ajudar a congregação a entrar no louvor.`,'');
  if(cnt['']&&slots&&pc(cnt[''],slots)>=10)tip('i',`${pc(cnt[''],slots)}% das músicas tocadas estão sem etiqueta Vertical ou Horizontal. Etiquetar melhora as sugestões.`,'');
  // ministração
- const mi={},md={};let mt=0,sn=0,se=0;L.forEach(l=>{const ids=l.songIds.filter(i=>SM[i]);ids.forEach(i=>{const v=((l.cant||{})[i]||'').trim();sn++;if(!v){se++;return}const ns=v.split('+').map(x=>x.trim()).filter(Boolean);ns.forEach(n=>{mi[n]=(mi[n]||0)+1;mt++;const o=md[n]=md[n]||{so:0,du:0,cu:new Set(),ab:0};ns.length>1?o.du++:o.so++;o.cu.add(l.id);if(i==l1st(l,SM))o.ab++})})});const MI=Object.entries(mi).sort((a,b)=>b[1]-a[1]);
+ const mi={},md={};let mt=0,sn=0,se=0;L.forEach(l=>{const ids=l.songIds.filter(i=>SM[i]);ids.forEach(i=>{const v=((l.cant||{})[i]||'').trim();sn++;if(!v){se++;return}const ns=[...new Set(v.split('+').map(nmC).filter(Boolean))];ns.forEach(n=>{mi[n]=(mi[n]||0)+1;mt++;const o=md[n]=md[n]||{so:0,du:0,cu:new Set(),ab:0};ns.length>1?o.du++:o.so++;o.cu.add(l.id);if(i==l1st(l,SM))o.ab++})})});const MI=Object.entries(mi).sort((a,b)=>b[1]-a[1]);
  if(sn>=10&&se/sn>=.25)tip('i',`${pc(se,sn)}% das músicas do período estão sem "quem canta". Preencher deixa este painel e as sugestões de tom mais precisos.`,'');
  if(MI.length>=2&&mt>=10&&MI[0][1]/mt>=.65)tip('i',`${esc(MI[0][0])} conduziu ${pc(MI[0][1],mt)}% das músicas do período. Distribuir mais a ministração dá espaço às outras vozes.`,'');
  // novas músicas
