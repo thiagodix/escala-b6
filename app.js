@@ -1323,7 +1323,9 @@ function cbo(k){const m=new Map();[...EV2.map(e=>e[CBM[k]]),...S.lists.map(l=>l[
    A função fica em branco até alguém ser escalado nela 3 vezes depois da saída (aí vira o novo padrão). */
 const SAIU=[{n:'Josué Alonso',de:'2026-12-22'}];function saiu(n){n=nz((n||'').trim());return n?SAIU.find(x=>{const w=x.n.split(/\s+/);return n==nz(x.n)||n==nz(w[0]+' '+w[w.length-1][0]+'.')}):null}
 /* nome curto ("Josué A.") = nome completo ("Josué Alonso"), quando só existe uma pessoa que combina. Só para contar e sugerir: não altera os cultos. */
-let NMC={L:null,m:{}};function nmC(n){n=String(n||'').trim();if(!/^\S+\s+\S\.$/.test(n))return n;
+/* mesma pessoa com duas grafias, confirmado pela liderança */
+const NMA={'dany andrade':'Dany Andrade (B1)'};
+let NMC={L:null,m:{}};function nmC(n){n=String(n||'').trim();n=NMA[nz(n)]||n;if(!/^\S+\s+\S\.$/.test(n))return n;
  if(NMC.L!==S.lists||NMC.n!==S.lists.length){const F=new Set(),m={};S.lists.forEach(l=>{Object.values(l.banda||{}).forEach(v=>F.add(String(v||'').trim()));Object.values(l.cant||{}).forEach(v=>String(v||'').split('+').forEach(x=>F.add(x.trim())))});
   F.forEach(x=>{const w=x.split(/\s+/);if(w.length<2||/^\(/.test(w[1])||/^\S\.$/.test(w[w.length-1]))return;const k=nz(w[0]+' '+w[w.length-1][0]+'.');(m[k]=m[k]||new Set()).add(x)});NMC={L:S.lists,n:S.lists.length,m}}
  const c=NMC.m[nz(n)];return c&&c.size==1?[...c][0]:n}
@@ -2059,7 +2061,7 @@ function rn1(){if(S.mig.rn1)return;S.lists.forEach(l=>{const n=(l.name||'').trim
 function rn2(){if(S.mig.rn2)return;S.lists.forEach(l=>{const n=(l.name||'').trim();if(/^Domingo:\s*/i.test(n))l.name=n.replace(/^Domingo:\s*/i,'')});S.mig.rn2=1}
 const VMIMP={};
 const VMML={'PODEROSO DEUS ETERNO':'majestade','MESSIAS':'maranata','SOU GRATO POR SEU AMOR':'santo pra sempre','DIGNO É O SENHOR':'*'};function vm1(){if(S.mig.vm1)return;const M={};Object.keys(VMIMP).forEach(k=>M[nz(k)]=[VMIMP[k],VMML[k]]);S.songs.forEach(s=>{const e=M[nz(s.title)];if(!e||(s.vmap||[]).length)return;const md=s.medleys||[],ok=e[1]?(e[1]=='*'?md.length>0:md.some(x=>nz(x).includes(e[1]))):!md.length;if(ok)s.vmap=e[0].map(r=>{if(!r[0])return{t:''};const h=VH.test(r[0])?1:0;return{t:r[0],h,v:h?'':r[1]}})});S.mig.vm1=1}
-const VER='23/12/2026 · 499';
+const VER='23/12/2026 · 500';
 
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const asc2=s=>String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/→/g,'>').replace(/←/g,'<').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014\u2018-\u201D\u2022\u2026]/g,'');
